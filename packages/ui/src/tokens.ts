@@ -5,32 +5,32 @@ export const densities = ["compact", "comfortable"] as const;
 export type Density = (typeof densities)[number];
 export const color = {
   "surface": {
-    "light": "#f4f5f7",
-    "dark": "#141619"
+    "light": "#eff5f9",
+    "dark": "#0a1216"
   },
   "surface-raised": {
     "light": "#ffffff",
-    "dark": "#1b1e22"
+    "dark": "#10191d"
   },
   "surface-sunken": {
-    "light": "#eef0f2",
-    "dark": "#17191d"
+    "light": "#eaf1f5",
+    "dark": "#0d1519"
   },
   "surface-hover": {
-    "light": "#eceef1",
-    "dark": "#23272c"
+    "light": "#e7eef2",
+    "dark": "#192329"
   },
   "surface-selected": {
-    "light": "#e3e6ea",
-    "dark": "#2c3137"
+    "light": "#dfe8ed",
+    "dark": "#212d34"
   },
   "surface-overlay": {
     "light": "#ffffff",
-    "dark": "#22262b"
+    "dark": "#152025"
   },
   "border": {
-    "light": "#e1e4e8",
-    "dark": "#2e333a"
+    "light": "#dae3e8",
+    "dark": "#243036"
   },
   "border-strong": {
     "light": "#828a94",
@@ -53,8 +53,56 @@ export const color = {
     "dark": "#141619"
   },
   "focus-ring": {
-    "light": "#15171a",
-    "dark": "#eceef0"
+    "light": "#006293",
+    "dark": "#79c9f2"
+  },
+  "accent": {
+    "light": "#006596",
+    "dark": "#66bde8"
+  },
+  "accent-hover": {
+    "light": "#005384",
+    "dark": "#85cff5"
+  },
+  "on-accent": {
+    "light": "#ffffff",
+    "dark": "#0d181e"
+  },
+  "accent-ink": {
+    "light": "#006293",
+    "dark": "#79c9f2"
+  },
+  "accent-surface": {
+    "light": "#def4ff",
+    "dark": "#153748"
+  },
+  "accent-surface-hover": {
+    "light": "#cdecfc",
+    "dark": "#1b4255"
+  },
+  "nav-brand": {
+    "light": "#00395e",
+    "dark": "#002536"
+  },
+  "nav-brand-hover": {
+    "light": "#00476c",
+    "dark": "#033246"
+  },
+  "nav-brand-selected": {
+    "light": "#005881",
+    "dark": "#0f4359"
+  },
+  "nav-brand-ink": {
+    "light": "#f6fbfd",
+    "dark": "#f1f6f8"
+  },
+  "nav-brand-ink-muted": {
+    "light": "#bdd5e3",
+    "dark": "#bbced9"
+  },
+  "nav-brand-border": {
+    "light": "#125470",
+    "dark": "#1d3c4b"
   },
   "scrim": {
     "light": "rgba(14, 16, 18, 0.44)",
@@ -101,16 +149,16 @@ export const color = {
     "dark": "#20252b"
   },
   "assistant": {
-    "light": "#4338ca",
-    "dark": "#b9b3ff"
+    "light": "#006293",
+    "dark": "#79c9f2"
   },
   "assistant-surface": {
-    "light": "#ebeafd",
-    "dark": "#272552"
+    "light": "#def4ff",
+    "dark": "#153748"
   },
   "assistant-surface-hover": {
-    "light": "#dedcfb",
-    "dark": "#312e66"
+    "light": "#cdecfc",
+    "dark": "#1b4255"
   },
   "chart-1": {
     "light": "#2a62c9",
@@ -218,5 +266,55 @@ export const fonts = [
   }
 ] as const;
 export type FontPreset = (typeof fonts)[number]["id"];
+/** Accent presets for data-accent on <html>. The first is the default (the colour tokens above); swatch is each preset's
+ * accent fill, for a picker. */
+export const accents = [
+  {
+    "id": "ocean",
+    "label": "Ocean",
+    "usage": "Default. A deep blue-cyan: calm, clearly interactive, and far from every status hue.",
+    "swatch": {
+      "light": "#006596",
+      "dark": "#66bde8"
+    }
+  },
+  {
+    "id": "steel",
+    "label": "Steel",
+    "usage": "A muted slate blue for apps that want colour without saturation.",
+    "swatch": {
+      "light": "#3a5e80",
+      "dark": "#96b5d4"
+    }
+  },
+  {
+    "id": "aubergine",
+    "label": "Aubergine",
+    "usage": "A deep violet that reads as a brand colour, not a link.",
+    "swatch": {
+      "light": "#744582",
+      "dark": "#c9a0d6"
+    }
+  },
+  {
+    "id": "plum",
+    "label": "Plum",
+    "usage": "A warm red-violet, distinct from critical red.",
+    "swatch": {
+      "light": "#823d75",
+      "dark": "#d89ac9"
+    }
+  },
+  {
+    "id": "graphite",
+    "label": "Graphite",
+    "usage": "No hue: ink-on-paper chrome, the Pairwise look before 2.3.",
+    "swatch": {
+      "light": "#15171a",
+      "dark": "#eceef0"
+    }
+  }
+] as const;
+export type AccentPreset = (typeof accents)[number]["id"];
 /** CSS custom-property reference for a token, e.g. cssVar("chart-1") → "var(--chart-1)". */
 export const cssVar = (name: ColorToken | SpaceToken | RadiusToken | SizeToken | MotionToken | LayerToken): string => `var(--${name})`;

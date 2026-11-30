@@ -61,6 +61,12 @@ const SCREENS = [
   ["assistant-incident-dark", "incidents/INC-2041", "state=assistant", [1440, 900], false],
   ["assistant-usage-light", "usage", "theme=light&state=assistant", [1440, 900], false],
   ["phone-assistant-dark", "incidents/INC-2041", "state=assistant", PHONE, false],
+  // Accent presets (2.3): data-accent and the opt-in branded side nav (data-nav="brand").
+  ["accent-ocean-brand-light", "services", "theme=light&nav=brand", [1440, 760], false],
+  ["accent-steel-light", "incidents/INC-2041", "theme=light&accent=steel", [1440, 760], false],
+  ["accent-aubergine-brand-light", "runs/run_8f3k2", "theme=light&accent=aubergine&nav=brand", [1440, 760], false],
+  ["accent-plum-dark", "admin", "accent=plum", [1440, 760], false],
+  ["accent-graphite-light", "services/checkout-api", "theme=light&accent=graphite", [1440, 760], false],
 ];
 // Component cards for the README gallery (dark theme, compact).
 const COMPONENTS = ["Button", "ActionMenu", "StatusBadge", "Tag", "CopyButton", "TextInput", "Select", "Checkbox", "Switch",

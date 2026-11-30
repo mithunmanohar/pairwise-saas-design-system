@@ -8,6 +8,7 @@ html, body, #root, .ex-demo { height: 100%; margin: 0; }
 .ex-narrow { max-width: 880px; }
 .ex-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
 .ex-form .ex-span { grid-column: 1 / -1; }
+.ex-switchfield { align-self: center; padding-top: var(--space-5); }
 .ex-checks { display: grid; gap: var(--space-3); }
 .ex-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 .ex-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }

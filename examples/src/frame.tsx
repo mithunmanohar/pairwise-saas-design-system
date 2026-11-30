@@ -8,7 +8,7 @@ import "@pairwise/ui/styles.css";
 import "./examples.css";
 import { createContext, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { AppShell, SideNav, TopBar, PairwiseProvider, Toaster, Drawer, Select, Button, ScopePicker, ScopeNote, AssistantProvider, useAssistant, useAssistantContext, TIME_RANGES, toast, tokens, type AssistantContextItem, type BreadcrumbsProps, type FontPreset, type NavGroup, type Scope, type ScopeDimension, type SearchItem } from "@pairwise/ui";
+import { AppShell, SideNav, TopBar, PairwiseProvider, Toaster, Drawer, Select, Button, ScopePicker, ScopeNote, AssistantProvider, useAssistant, useAssistantContext, TIME_RANGES, toast, tokens, type AssistantContextItem, type BreadcrumbsProps, type AccentPreset, type FontPreset, type NavGroup, type Scope, type ScopeDimension, type SearchItem } from "@pairwise/ui";
 import { incidents, isOpen, repos, runs, services } from "./data";
 import { ROOT, SCOPE_TREE, UNITS, inScope, lineage, pathBelow, rollup, scopeSummary, unitById, type ScopeMode } from "./org";
 import { DemoAssistant, demoAsk, setAssistantPage, assistantActivity, clearUnread, useAssistantStore, suggestionsFor } from "./assistant";
@@ -20,12 +20,13 @@ export const demoState = params.get("state") ?? "";
 export const frozen = params.has("frozen");
 export const showControls = params.get("controls") !== "0";
 
-/* ---------- Preferences: theme, density and font ---------- */
-// The organization sets a default font (Administration); each person can keep it or choose their own (the account
-// menu). Everything is applied as data-theme / data-density / data-font on <html>, which is all @pairwise/ui needs.
+/* ---------- Preferences: theme, density, font, accent ---------- */
+// The organization sets a default font, its accent and whether the side nav is branded (Administration); each person
+// can keep the font or choose their own (the account menu). Everything is applied as data-theme / data-density /
+// data-font / data-accent / data-nav on <html>, which is all @pairwise/ui needs.
 type ThemeId = "light" | "dark";
 type DensityId = "compact" | "comfortable";
-export interface Prefs { theme: ThemeId; density: DensityId; font: FontPreset | "org"; orgFont: FontPreset; org: string }
+export interface Prefs { theme: ThemeId; density: DensityId; font: FontPreset | "org"; orgFont: FontPreset; accent: AccentPreset; brandNav: boolean; org: string }
 /** Organizations Dev A belongs to, with their role in each (the account menu switches between them). */
 export const ORGS = [
   { id: "example-org", role: "Owner" },
@@ -35,8 +36,11 @@ export const ORGS = [
 const FONT_IDS = tokens.fonts.map((f) => f.id as FontPreset);
 export const isFont = (v: unknown): v is FontPreset => typeof v === "string" && (FONT_IDS as string[]).includes(v);
 export const fontLabel = (id: FontPreset) => tokens.fonts.find((f) => f.id === id)?.label ?? id;
+const ACCENT_IDS = tokens.accents.map((a) => a.id as AccentPreset);
+export const isAccent = (v: unknown): v is AccentPreset => typeof v === "string" && (ACCENT_IDS as string[]).includes(v);
+export const accentLabel = (id: AccentPreset) => tokens.accents.find((a) => a.id === id)?.label ?? id;
 const STORE = "pairwise-demo-prefs";
-let prefs: Prefs = { theme: "dark", density: "compact", font: "org", orgFont: "atkinson", org: "example-org" };
+let prefs: Prefs = { theme: "dark", density: "compact", font: "org", orgFont: "atkinson", accent: "ocean", brandNav: false, org: "example-org" };
 const subs = new Set<() => void>();
 export const effectiveFont = (p: Prefs): FontPreset => (p.font === "org" ? p.orgFont : p.font);
 function apply() {
@@ -44,6 +48,8 @@ function apply() {
   html.dataset.theme = prefs.theme;
   html.dataset.density = prefs.density;
   html.dataset.font = effectiveFont(prefs);
+  html.dataset.accent = prefs.accent;
+  if (prefs.brandNav) html.dataset.nav = "brand"; else delete html.dataset.nav;
 }
 function initPrefs(defaultTheme: ThemeId) {
   prefs = { ...prefs, theme: defaultTheme };
@@ -53,12 +59,16 @@ function initPrefs(defaultTheme: ThemeId) {
     if (saved.density === "compact" || saved.density === "comfortable") prefs.density = saved.density;
     if (saved.font === "org" || isFont(saved.font)) prefs.font = saved.font;
     if (isFont(saved.orgFont)) prefs.orgFont = saved.orgFont;
+    if (isAccent(saved.accent)) prefs.accent = saved.accent;
+    if (typeof saved.brandNav === "boolean") prefs.brandNav = saved.brandNav;
     if (ORGS.some((o) => o.id === saved.org) && typeof saved.org === "string") prefs.org = saved.org;
   } catch { /* storage unavailable: defaults */ }
-  const t = params.get("theme"), d = params.get("density"), f = params.get("font");
+  const t = params.get("theme"), d = params.get("density"), f = params.get("font"), a = params.get("accent"), n = params.get("nav");
   if (t === "light" || t === "dark") prefs.theme = t;
   if (d === "compact" || d === "comfortable") prefs.density = d;
   if (isFont(f)) prefs.font = f;
+  if (isAccent(a)) prefs.accent = a;
+  if (n === "brand" || n === "plain") prefs.brandNav = n === "brand";
   apply();
 }
 export const getPrefs = (): Prefs => prefs;

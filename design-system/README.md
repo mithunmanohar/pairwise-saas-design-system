@@ -2,7 +2,7 @@
 
 Pairwise is a design system for agentic coding tools: products where developers start, watch, review and approve AI coding agents working on their repositories. It covers sessions, runs, tool calls, file diffs, test and check results, approvals, usage and cost. It's built for long working sessions and fast reviews: dense but calm, and colour appears only where status or data needs a person.
 
-**Direction: Signal.** Flat, neutral chrome with no accent hue. Panels are softened on a grey page, with one hairline per surface and generous spacing. The only colour that asks for action is `status-critical`.
+**Direction: Signal.** Quiet chrome with one accent hue for interaction and the selected place (Ocean by default, chosen per app with `data-accent`). Panels are softened on a lightly tinted page, with one hairline per surface and generous spacing. The only colour that asks for action is `status-critical`.
 
 See also: [`GUIDELINES.md`](GUIDELINES.md) (status grammar, overload rules, chart and contrast method) and [`DECISIONS.md`](DECISIONS.md) (why the rules are what they are).
 
@@ -20,16 +20,19 @@ See also: [`GUIDELINES.md`](GUIDELINES.md) (status grammar, overload rules, char
 
 ## Colour
 
-- Neutrals carry the interface: `surface` (page), `surface-raised` (panels, nav, top bar), `surface-sunken` (table headers, inputs, logs, code), and `ink` / `ink-muted` for text.
-- **The one accent is `status-critical`: needs action now.** Use it for critical badges, critical row tint (`status-critical-surface`), threshold lines and bad trends past threshold. Nothing decorative is ever red.
+- Neutrals carry the interface: `surface` (page), `surface-raised` (panels, nav, top bar), `surface-sunken` (table headers, inputs, logs, code), and `ink` / `ink-muted` for text. The surfaces carry a trace of the accent's hue.
+- **The accent is for interaction and place, never for status.** `accent` fills the primary button, checked checkboxes, switches and radios, the selected tab's underline, the selected calendar day and progress; `on-accent` is the text on it. `accent-ink` colours links, the selected nav item and the assistant launcher; `accent-surface` is the soft tint behind the selected nav item and tree row, the launcher, a date range and a drop target. Use it for nothing else: not for headings, icons, kinds or decoration.
+- **Accent presets.** One attribute on `<html>` sets the accent, the tinted surfaces and the branded nav together: `data-accent="ocean"` (default, a deep blue-cyan), `steel` (muted slate blue), `aubergine` (deep violet), `plum` (red-violet) or `graphite` (no hue: the ink-only look before 2.3). Each preset is generated from one OKLCH hue and chroma (`packages/ui/scripts/accent-presets.mjs`) and tested like every other token.
+- **Branded side nav (opt-in).** `data-nav="brand"` on `<html>` sets the side nav in a deep shade of the accent (`nav-brand` tokens), with light text; it is a calm dark tint in dark mode. The top bar and the content stay neutral.
+- **The one colour that asks for action is `status-critical`: needs action now.** Use it for critical badges, critical row tint (`status-critical-surface`), threshold lines and bad trends past threshold. Nothing decorative is ever red.
 - `status-warning` is for degraded and at risk. Healthy, running and no data are icon + text with no box, because healthy is quiet; only critical and warning sit on a tint. Table rows are never tinted. `status-unknown` (dashed) is for no or stale data and is never shown as healthy. `status-info` is neutral grey: running or queued work needs no attention.
 - Status is always **icon + label + colour**. Shapes: octagon `!`, triangle `!`, check circle, dashed `?`, open ring.
 - Severity is separate from status: `SeverityMark` bar count (4 = most severe … 1 = least).
 - Trends: the arrow shows direction, and colour comes from the metric's polarity. Good changes stay `ink`.
 - Charts: one series = `ink`, no legend. Comparison = `chart-other` dashed. Categories = `chart-1`…`chart-5` in order (validated: worst adjacent ΔE2000 across normal, protan, deutan and tritan vision 14.9 light, 16.2 dark), then "Other". Use 3 or fewer where you can. Never use status colours for categories. Heatmaps use one hue, light to dark. Textures are opt-in (print, forced colours).
 - Chart marks: 2 px lines with round joins, bars ≤ 24 px with a 4 px rounded end and 2 px gaps, and 8 px end dots with a 2 px surface ring. Labels and values use text colours, never the series colour. Every chart offers a table view.
-- Primary action = `ink` fill with `ink-inverse` text. Links are `ink` with an underline.
-- Focus: a 2 px solid `focus-ring` (ink), offset 2 px, on every interactive element.
+- Primary action = `accent` fill with `on-accent` text (one per view). Links are `accent-ink` with an underline.
+- Focus: a 2 px solid `focus-ring` (the accent's text colour), offset 2 px, on every interactive element.
 - Contrast is checked: text ≥ 4.8:1 and control borders (`border-strong`) ≥ 3:1 on every surface, in light and dark.
 
 ## Type

@@ -56,7 +56,11 @@ Status hues are **reserved**. Categorical series use a separate colour-blind-saf
 Every colour token is checked in both themes on every surface it can sit on (`surface`, `surface-raised`, `surface-sunken`, `surface-overlay`):
 
 - **Text:** contrast ≥ 4.8:1 (above the 4.5:1 AA floor, so rounding and anti-aliasing can't drop it below).
-- **Control borders and non-text UI** (`border-strong`, focus ring, chart marks): ≥ 3:1.
+- **Control borders and non-text UI** (`border-strong`, focus ring, the accent fill, chart marks): ≥ 3:1.
+- **Accent presets:** every preset in `tokens.json` passes the same floors in both themes: its accent text (`accent-ink`)
+  and the inks on every surface and on `accent-surface`, `on-accent` on the accent fill and its hover, and the branded
+  nav's text on each of its fills. The accent and its text colour also stay at least ΔE2000 20 from each status hue, so
+  an accent can never be mistaken for critical, warning or healthy.
 - **Categorical chart colours:** each adjacent pair is simulated for protanopia, deuteranopia and tritanopia. The worst-case CIEDE2000 ΔE between adjacent series must be **≥ 11** in light and in dark. The current set (`chart-1`…`chart-5`, then `chart-other`) has a worst case of 14.9 (light) and 16.2 (dark). A new colour is accepted only if it keeps every adjacent pair ≥ 11 and stays clear of the status hues.
 - Status is never encoded by colour alone, so a missed hue still leaves the icon and label.
 
@@ -143,8 +147,8 @@ operate by capability.**
    infrastructure) are "Related" lists on the resource's page, not tree edges.
 9. **Resources never become tree leaves one by one.** A node ends in "Resources" groups by type (Services 2,
    Repositories 1), loaded when opened.
-10. **Kinds are told apart by icon and word, never by colour** (`entityIcon`, `entityLabel`). Signal has no accent
-    hue, and the hierarchy doesn't get one.
+10. **Kinds are told apart by icon and word, never by colour** (`entityIcon`, `entityLabel`). Not even the accent:
+    it marks interaction and the selected place, not what kind of thing something is.
 11. **Access:** people see the nodes they can open. A parent they can't open shows as greyed context with a lock,
     so the shape of the organisation still reads.
 12. **Narrow screens:** below 1024 px the tree opens in a drawer that closes once a node is picked; the workspace's
@@ -169,10 +173,11 @@ product with its own look.
 3. **AI content is marked by an icon, a label and its layout, never by colour.**
    - The assistant: `Avatar icon="assistant"` + "Assistant".
    - Agents: initials on the neutral fill + the agent's name.
-   - No accent hue, gradient, glow, shimmer or sparkle in AI content.
+   - No colour of its own, gradient, glow, shimmer or sparkle in AI content. Links and controls inside it use the
+     app's accent like everywhere else.
    - The person's own messages sit on the right in a bordered box.
-   - **The one exception is the way in.** The top-bar launcher has its own tint (the `assistant` tokens, DECISIONS
-     #30) and shows its shortcut, so it is easy to find. Nothing else uses those tokens.
+   - **The way in is tinted.** The top-bar launcher sits on the accent's soft tint (`accent-surface`, DECISIONS #30
+     and #31) and shows its shortcut, so it is easy to find. The `assistant` tokens are aliases of the accent tokens.
 4. **Show what it can see.** A `ContextBar` above the composer lists the page, the selected entity, filters, the
    ownership scope, the runtime scope, the time range and the person's access.
    - Items are icon + word, never a colour.
@@ -232,5 +237,7 @@ product with its own look.
 - **Density:** compact by default on working surfaces (32 px rows), comfortable on overview and reporting pages (40 px rows). Users can toggle it. Both use the same tokens; only the spacing set changes.
 - **Tone:** calm, precise, engineering-grade. No decorative illustration, gradients or glass. Hairline borders separate surfaces; shadow is only for things that float (menus, drawers, toasts).
 - **Theme parity.** Light and dark are both designed and contrast-tested; the default follows the OS.
-- **Colour budget:** neutrals carry about 90 % of the pixels. Chroma is reserved for status and data series.
+- **Colour budget:** neutrals, tinted with a trace of the accent, carry about 90 % of the pixels. The accent marks what
+  you can act on and where you are (the primary button, links, checked controls, the selected tab and nav item, focus).
+  Status and data series keep their own colours, and nothing else gets chroma.
 - **Numbers:** tabular figures wherever numbers line up; the mono face for identifiers and code.

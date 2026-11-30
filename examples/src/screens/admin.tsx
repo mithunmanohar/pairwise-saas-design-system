@@ -1,7 +1,7 @@
 // Administration: organization-wide settings, plan limits and data retention.
 import { useState } from "react";
 import { PageHeader, Panel, TextInput, Textarea, Select, Switch, Checkbox, Button, BulletBar, Modal, toast, tokens } from "@pairwise/ui";
-import { Frame, usePrefs, setPrefs, isFont, fontLabel } from "../frame";
+import { Frame, usePrefs, setPrefs, isFont, fontLabel, isAccent, accentLabel } from "../frame";
 
 export function Admin() {
   const [sso, setSso] = useState(true);
@@ -21,6 +21,17 @@ export function Admin() {
               <Select label="Default font" value={prefs.orgFont} hint="Applies to everyone in example-org. People can still choose their own from their account menu."
                 options={tokens.fonts.map((f) => ({ value: f.id, label: f.label, meta: f.id === "atkinson" ? "Pairwise default" : undefined }))}
                 onChange={(v) => { if (!isFont(v)) return; setPrefs({ orgFont: v }); toast({ tone: "healthy", title: `Default font set to ${fontLabel(v)}`, body: prefs.font === "org" ? "You see it now; so does everyone using the default." : "You chose your own font, so your view doesn't change." }); }} />
+            </div>
+          </div>
+        </Panel>
+        <Panel title="Appearance" meta="For everyone in example-org">
+          <div className="ex-form">
+            <Select label="Accent colour" value={prefs.accent} hint="Buttons, links, the selected page and focus. Status colours never change."
+              options={tokens.accents.map((a, i) => ({ value: a.id, label: a.label, meta: i === 0 ? "Pairwise default" : undefined }))}
+              onChange={(v) => { if (!isAccent(v)) return; setPrefs({ accent: v }); toast({ tone: "healthy", title: `Accent set to ${accentLabel(v)}` }); }} />
+            <div className="ex-switchfield">
+              <Switch label="Branded side navigation" checked={prefs.brandNav} hint="Sets the side navigation in a deep shade of the accent."
+                onChange={(on) => { setPrefs({ brandNav: on }); toast(on ? "Branded side navigation on" : "Branded side navigation off"); }} />
             </div>
           </div>
         </Panel>

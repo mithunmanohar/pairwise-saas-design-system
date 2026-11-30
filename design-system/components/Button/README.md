@@ -1,7 +1,7 @@
 Buttons trigger actions. Hierarchy comes from fill, not colour.
 
 **Variants**
-- `primary` (ink fill): the one action the page exists for (Approve changes, Start run). **At most one per view.**
+- `primary` (accent fill, `on-accent` text; follows `data-accent`): the one action the page exists for (Approve changes, Start run). **At most one per view.**
 - `secondary` (outlined): supporting actions (View diff, Export).
 - `ghost`: low-emphasis and icon-only actions in toolbars.
 - `danger` (critical outline): destructive or irreversible actions (Stop run, Discard changes). Always confirm with a `Modal`.
