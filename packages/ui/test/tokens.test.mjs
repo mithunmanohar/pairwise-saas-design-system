@@ -1,11 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadTokens, buildCss, buildTs } from "../scripts/build-tokens.mjs";
+import { loadTokens, buildCss, buildTs, presetValue } from "../scripts/build-tokens.mjs";
+import { PRESET_TOKENS, PRESET_CHECKS, presetValues } from "../scripts/accent-presets.mjs";
 import { contrast, deltaE2000, simulate, worstAdjacentDeltaE } from "../scripts/color.mjs";
 
 const t = loadTokens();
 const themes = t.color.themes.map((x) => x.id);
-const val = (name, th) => { const c = t.color.tokens.find((x) => x.name === name); assert.ok(c, `missing token ${name}`); return typeof c.value === "string" ? c.value : c.value[th]; };
+const val = (name, th) => { const c = t.color.tokens.find((x) => x.name === name); assert.ok(c, `missing token ${name}`); if (c.alias) return val(c.alias, th); return typeof c.value === "string" ? c.value : c.value[th]; };
+const presets = t.color.accentPresets;
 const SURFACES = ["surface", "surface-raised", "surface-sunken", "surface-overlay"];
 const VISIONS = ["normal", "protan", "deutan", "tritan"];
 const categorical = t.color.tokens.map((c) => c.name).filter((n) => /^chart-\d+$/.test(n));
@@ -13,7 +15,9 @@ const categorical = t.color.tokens.map((c) => c.name).filter((n) => /^chart-\d+$
 test("generated CSS has every colour in every theme, plus both densities", () => {
   const css = buildCss(t);
   for (const th of themes) assert.match(css, new RegExp(`\\[data-theme="${th}"\\]`));
-  for (const c of t.color.tokens) assert.equal(css.split(`--${c.name}:`).length - 1, themes.length, c.name);
+  const blocks = css.split("\n}\n").slice(0, themes.length);
+  for (const c of t.color.tokens) for (const b of blocks) assert.equal(b.split(`--${c.name}:`).length - 1, 1, c.name);
+  for (const c of t.color.tokens.filter((x) => x.alias)) assert.ok(css.includes(`--${c.name}: var(--${c.alias});`), c.name);
   assert.match(css, /\[data-density="comfortable"\]/);
   assert.doesNotMatch(css, /undefined/);
 });
@@ -52,6 +56,22 @@ test("generated TS exports typed token names", () => {
   assert.match(ts, /export type ColorToken = keyof typeof color;/);
 });
 
+test("accent presets: the first is the default, each covers the same tokens and emits a data-accent rule per theme", () => {
+  assert.equal(presets[0].id, "ocean");
+  assert.equal(presets[0].values, undefined, "the default's values are the colour tokens themselves");
+  const css = buildCss(t), ts = buildTs(t);
+  for (const p of presets) {
+    if (p.values) assert.deepEqual(Object.keys(p.values).sort(), [...PRESET_TOKENS].sort(), p.id);
+    // A preset with a hue is exactly what the generator makes of it, so its values can't drift by hand.
+    if (p.hue != null && p !== presets[0]) assert.deepEqual(p.values, presetValues(p.hue, p.chroma), p.id);
+    if (p === presets[0]) for (const n of PRESET_TOKENS) assert.deepEqual(t.color.tokens.find((x) => x.name === n).value, presetValues(p.hue, p.chroma)[n], n);
+    assert.match(css, new RegExp(`\\[data-accent="${p.id}"\\], `), p.id);
+    assert.match(css, new RegExp(`\\[data-accent="${p.id}"\\]\\[data-theme="dark"\\]`), p.id);
+    assert.ok(ts.includes(`"id": "${p.id}"`), p.id);
+  }
+  assert.match(ts, /export type AccentPreset = /);
+});
+
 test("contrast helper matches the WCAG reference values", () => {
   assert.equal(contrast("#000000", "#ffffff").toFixed(2), "21.00");
   assert.equal(contrast("#777777", "#ffffff").toFixed(2), "4.48");
@@ -75,10 +95,17 @@ for (const th of themes) {
     }
   });
 
-  test(`the assistant launcher's tint keeps its text at 4.8:1 (${th})`, () => {
-    for (const s of ["assistant-surface", "assistant-surface-hover"]) {
-      const r = contrast(val("assistant", th), val(s, th));
-      assert.ok(r >= 4.8, `assistant on ${s} (${th}) = ${r.toFixed(2)}`);
+  test(`every accent preset meets the contrast floors: text 4.8:1, non-text 3:1 (${th})`, () => {
+    for (const p of presets) for (const [a, b, min] of PRESET_CHECKS) {
+      const r = contrast(presetValue(t, p, a, th), presetValue(t, p, b, th));
+      assert.ok(r >= min, `${p.id}: ${a} on ${b} (${th}) = ${r.toFixed(2)}`);
+    }
+  });
+
+  test(`every accent preset stays clear of the status colours: ΔE2000 ≥ 20 (${th})`, () => {
+    for (const p of presets) for (const a of ["accent", "accent-ink"]) for (const s of ["status-critical", "status-warning", "status-healthy"]) {
+      const d = deltaE2000(presetValue(t, p, a, th), val(s, th));
+      assert.ok(d >= 20, `${p.id}: ${a} vs ${s} (${th}) = ${d.toFixed(1)}`);
     }
   });
 

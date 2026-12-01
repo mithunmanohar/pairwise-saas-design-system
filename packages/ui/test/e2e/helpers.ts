@@ -15,6 +15,9 @@ export interface AxeViolation { id: string; impact: string | null; help: string;
 /** Runs axe-core (WCAG 2.0–2.2 A and AA rules) on the page and returns the violations. */
 export async function axe(page: Page, include?: string): Promise<AxeViolation[]> {
   if (!(await page.evaluate(() => "axe" in window))) await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+  // Measure the settled UI: wait for enter animations (a popover fading in) to end, so contrast isn't read mid-fade.
+  // Endless ones (a spinner, an indeterminate bar) are left running.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
   return page.evaluate(async (sel) => {
     const w = window as unknown as { axe: { run: (ctx: unknown, opts: unknown) => Promise<{ violations: AxeViolation[] }> } };
     const r = await w.axe.run(sel ? { include: [sel] } : document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] });

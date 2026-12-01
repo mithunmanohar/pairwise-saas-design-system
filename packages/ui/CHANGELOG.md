@@ -3,6 +3,30 @@
 All notable changes to `@pairwise/ui`. Versions follow semver:
 **patch** (1.0.x) = fixes, **minor** (1.x.0) = new components or props, **major** (x.0.0) = changes that may need edits in your project.
 
+## 2.3.0 (2026-11-30)
+
+Colour: one accent hue for interaction and place, chosen per app (DECISIONS #31). Teams found the ink-only look dull,
+especially in light mode. Status colours are unchanged, so red still means "act now". No props or class names changed,
+so 2.2 code builds unchanged, but every screen looks different: set `data-accent="graphite"` on `<html>` to keep the
+look of 2.2.
+
+- **Tokens (new):** `accent`, `accent-hover`, `on-accent`, `accent-ink`, `accent-surface`, `accent-surface-hover`, and
+  the branded nav set `nav-brand`, `nav-brand-hover`, `nav-brand-selected`, `nav-brand-ink`, `nav-brand-ink-muted`,
+  `nav-brand-border`.
+- **Tokens (changed):** the surfaces and `border` carry a trace of the accent's hue in both themes. `focus-ring` is the
+  accent's text colour. `assistant`, `assistant-surface` and `assistant-surface-hover` are now aliases of `accent-ink`,
+  `accent-surface` and `accent-surface-hover` (the launcher follows the accent; the indigo is gone).
+- **Accent presets (new):** `data-accent` on `<html>` (or any element, for a subtree): `ocean` (default), `steel`,
+  `aubergine`, `plum`, `graphite` (no hue). `tokens.accents` lists them with a `swatch` per theme; `AccentPreset` names
+  them. Each is generated from one OKLCH hue and chroma by `scripts/accent-presets.mjs` and passes the same contrast
+  tests as the default.
+- **Branded side nav (new, opt-in):** `data-nav="brand"` on `<html>` sets the side nav in a deep shade of the accent.
+- **Components (visible change):** primary Button, links (`Markdown`, `SourceList` and `ResourceCard` names, link buttons, Timeline
+  links), checked Checkbox / Switch / RadioGroup, the selected Tabs underline, the selected SideNav item and TreeView
+  row, the selected calendar day and range, the FileUpload drop target, ProgressBar and the focus ring use the accent.
+- **Fix:** the selected item in PromptComposer's mention and command list is highlighted (it had no visible
+  selection).
+
 ## 2.2.0 (2026-11-23)
 
 The assistant: a contextual AI assistant that reads as Pairwise, not a separate chat product. Product teams get the

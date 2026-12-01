@@ -22,11 +22,17 @@ import "@pairwise/ui/tokens.css";  // colours, spacing, type; both themes and de
 import "@pairwise/ui/styles.css";  // component styles (pw- classes)
 ```
 
-**3. Set theme, density and font on `<html>`**, once. All have defaults (light, compact, Atkinson Hyperlegible), so this is optional.
+**3. Set theme, density, font and accent on `<html>`**, once. All have defaults (light, compact, Atkinson Hyperlegible, Ocean), so this is optional.
 
 ```html
-<html data-theme="dark" data-density="comfortable" data-font="inter">
+<html data-theme="dark" data-density="comfortable" data-font="inter" data-accent="steel" data-nav="brand">
 ```
+
+Accent presets: `ocean` (default), `steel`, `aubergine`, `plum` and `graphite` (no hue). One attribute swaps the accent
+(primary button, links, checked controls, the selected tab and nav item, focus) and the lightly tinted surfaces together;
+status colours never change. `tokens.accents` lists them with labels and a `swatch` per theme, and the `AccentPreset` type
+names them. `data-nav="brand"` (opt-in) sets the side nav in a deep shade of the accent. Like `data-font`, `data-accent`
+also works on any element, scoping a preset to that subtree.
 
 Font presets: `atkinson` (default), `inter` (Inter with IBM Plex Mono), `plex` (IBM Plex Sans and Mono) and `system` (the
 device's own font; nothing to download). They come from `tokens.json`; `tokens.fonts` lists them with labels, and the

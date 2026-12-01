@@ -6,7 +6,7 @@
 // account button opens the same preferences in a drawer.
 import { useEffect, useState } from "react";
 import { PageHeader, Panel, StateBlock, Switch, MenuSelect, useAssistant, tokens } from "@pairwise/ui";
-import { mount, Frame, NavProvider, useNav, showControls, usePrefs, setPrefs, isFont, hashPath, withScope } from "../frame";
+import { mount, Frame, NavProvider, useNav, showControls, usePrefs, setPrefs, isFont, isAccent, hashPath, withScope } from "../frame";
 import { Explorer } from "../screens/explorer";
 import { Overview } from "../screens/overview";
 import { Services } from "../screens/services";
@@ -73,6 +73,11 @@ function Display() {
         <MenuSelect quiet label="Font" prefix="Font" value={p.font} onChange={(v) => setPrefs({ font: isFont(v) ? v : "org" })}
           options={[{ value: "org", label: "Default" }, ...tokens.fonts.map((f) => ({ value: f.id, label: f.label }))]} />
       </span>
+      <span className="ex-display__font">
+        <MenuSelect quiet label="Accent" prefix="Accent" value={p.accent} onChange={(v) => { if (isAccent(v)) setPrefs({ accent: v }); }}
+          options={tokens.accents.map((x) => ({ value: x.id, label: x.label }))} />
+      </span>
+      <span className="ex-display__font"><Switch label="Branded nav" checked={p.brandNav} onChange={(on) => setPrefs({ brandNav: on })} /></span>
     </div>
   );
 }

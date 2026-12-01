@@ -5,7 +5,7 @@ import type { ColorToken } from "./tokens";
 export type Status = 'critical' | 'warning' | 'healthy' | 'unknown' | 'info';
 export type Density = 'compact' | 'comfortable';
 export type ViewState = 'ready' | 'loading' | 'empty' | 'error' | 'no-access';
-export type { ColorToken, FontPreset } from "./tokens";
+export type { AccentPreset, ColorToken, FontPreset } from "./tokens";
 import type { IconName } from "./icons";
 export type { IconName } from "./icons";
 

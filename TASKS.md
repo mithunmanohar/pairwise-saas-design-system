@@ -4,8 +4,24 @@ Goal: a **workable, minimal** design system that apps share, so every app looks 
 and nobody builds their own components. Build only what a project needs. A component goes into the package once a
 second project needs it; until then it can live in the project.
 
-Status: `@pairwise/ui` 2.2.0 (the assistant) is released (tag `ui-v2.2.0`). What each version
-contains: [`packages/ui/CHANGELOG.md`](packages/ui/CHANGELOG.md).
+Status: `@pairwise/ui` 2.2.0 (the assistant) is released (tag `ui-v2.2.0`); 2.3.0 (accent colour) is ready to
+release. What each version contains: [`packages/ui/CHANGELOG.md`](packages/ui/CHANGELOG.md).
+
+## Done in 2.3.0
+- **Why:** teams said the look was too dull, especially in light mode: on most demo screens under 1 % of the pixels
+  carried any colour.
+- **Decision:** DECISIONS #31 (amends #2 and #30): one accent hue for interaction and place; status keeps its own
+  colours.
+- **Tokens:** `accent`, `accent-hover`, `on-accent`, `accent-ink`, `accent-surface`, `accent-surface-hover`, the
+  `nav-brand` set, accent-tinted neutrals, and five presets (`data-accent`: ocean, steel, aubergine, plum, graphite)
+  generated from an OKLCH hue by `scripts/accent-presets.mjs`. The `assistant` tokens became aliases of the accent ones.
+- **Components:** the accent on primary buttons, links, checkbox / switch / radio, the selected tab, nav item and tree
+  row, calendar selection, drop target, progress and focus; the opt-in branded side nav (`data-nav="brand"`); the
+  mention list's selected item is now highlighted.
+- **The demo:** Administration sets the accent and the branded nav for the organisation; the Display switch and
+  `?accent=` / `?nav=brand` try them.
+- **Tests:** every preset against the contrast floors in both themes and ≥ ΔE2000 20 from every status hue; preset
+  values must match the generator; axe waits for enter animations to end.
 
 ## Done in 2.2.0
 - **Why:** apps built on Pairwise (developer portals, platform and cloud tools, admin and analytics) need a

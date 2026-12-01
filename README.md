@@ -201,6 +201,15 @@ Members with inline role changes and an invite form that validates; API tokens a
 ![Administration page, dark theme](docs/images/screens/admin-dark.png)
 </details>
 
+### Colour: one accent, five presets
+Teams said the first look was too grey, so Pairwise 2.3 spends one hue on interaction: the primary button, links, checked controls, the selected tab and nav item, progress and focus (DECISIONS #31). The surfaces carry a trace of the same hue. Status colours don't change, so red still means "act now". An app picks its accent with one attribute, `data-accent` on `<html>`: **Ocean** (the default, a deep blue-cyan), **Steel**, **Aubergine**, **Plum**, or **Graphite** (no hue, the look before 2.3). `data-nav="brand"` sets the side nav in a deep shade of the accent. Every preset is generated from one OKLCH hue and passes the same contrast tests as the default, in light and dark. In the demo, Administration sets both for the organisation, and the floating Display switch lets you try them (`?accent=steel&nav=brand`).
+
+![Services with the branded side nav, Ocean, light theme](docs/images/screens/accent-ocean-brand-light.png)
+
+| Steel | Aubergine, branded nav | Plum, dark | Graphite |
+|---|---|---|---|
+| ![Incident page with the Steel accent, light theme](docs/images/screens/accent-steel-light.png) | ![CI run with the Aubergine accent and the branded side nav](docs/images/screens/accent-aubergine-brand-light.png) | ![Administration with the Plum accent, dark theme](docs/images/screens/accent-plum-dark.png) | ![Service health with the Graphite preset: the ink-only look](docs/images/screens/accent-graphite-light.png) |
+
 ### Personalisation: fonts, theme and density
 An app picks its default font with one attribute (`data-font` on `<html>`), and each person can choose their own in "Your preferences", next to theme and density; the choice is saved in their browser. The account menu (the avatar) shows who is signed in and their role, switches organization, and opens those preferences. Four presets ship, all open-licence and self-hosted, and only the one in use downloads: **Atkinson Hyperlegible** (the default, drawn so I/l/1 and O/0 can't be confused), **Inter** with IBM Plex Mono, **IBM Plex** Sans and Mono, and the device's **system font**. A preset changes only the typeface, so every layout holds: each demo page was checked in every preset from 1440 down to 360 px.
 
@@ -248,9 +257,9 @@ A principle that isn't enforced is a suggestion. Each one below is backed by cod
 
 | Principle | What it means | How it's enforced |
 |---|---|---|
-| **Signal, not decoration** | Neutral chrome, no brand accent. `status-critical` is the only colour that asks a person to act, so on a busy screen the one red thing is the thing to look at. | Tokens-only CSS lint rejects raw colours in component styles. |
+| **Signal, not decoration** | Quiet chrome with one accent hue for what you can act on and where you are. `status-critical` is the only colour that asks a person to act, so on a busy screen the one red thing is the thing to look at. | Tokens-only CSS lint rejects raw colours in component styles. Unit tests keep every accent preset at least ΔE2000 20 from each status colour. |
 | **Status grammar** | Status is always icon + label + colour, never colour alone (WCAG 1.4.1). Healthy is quiet: an icon and text, no tint. | One `StatusBadge` component; the icon shapes differ, so states read without colour. |
-| **One source of truth** | Every colour, space, radius and type style lives in [`tokens.json`](design-system/tokens.json): 31 colour tokens × 2 themes, 8 spacing steps, 8 type styles. | A small generator emits CSS variables and typed TypeScript names (`ColorToken`), so a typo in a colour name is a compile error. |
+| **One source of truth** | Every colour, space, radius and type style lives in [`tokens.json`](design-system/tokens.json): 46 colour tokens × 2 themes (five accent presets), 8 spacing steps, 8 type styles. | A small generator emits CSS variables and typed TypeScript names (`ColorToken`), so a typo in a colour name is a compile error. |
 | **Contrast with margin** | Text ≥ 4.8:1 and UI ≥ 3:1 on every surface, both themes. That's above the AA minimum, so rendering differences can't fail it. | Unit tests compute WCAG contrast for every token pair on every run. |
 | **Colour-blind-safe charts** | Five categorical colours whose worst adjacent pair stays ≥ 11 ΔE2000 under normal, protan, deutan and tritan vision (worst case: 14.9 light, 16.2 dark). | Unit tests simulate colour-vision deficiency and fail the build below 11. |
 | **Behaviour from proven primitives** | Focus traps, Escape, arrow keys, typeahead and screen-reader roles come from Radix (dialog, popover, menu, select, tabs, tooltip, toast, radio, checkbox, switch), cmdk (search, commands and combobox), react-day-picker (calendars) and React Aria (trees), styled with our own classes. | 107 Playwright tests in Chromium on every PR: keyboard paths, focus return, Escape order in nested overlays, live regions (an answer is announced once, never word by word), the ownership scope across pages. axe-core finds no WCAG 2.2 A/AA violations on any of the 74 cards, 14 demo routes or 4 demo pages with the assistant open, in either theme. |
@@ -352,7 +361,7 @@ export function App() {
 }
 ```
 
-Use the latest `ui-v*` tag from [Releases](https://github.com/mithunmanohar/pairwise-saas-design-system/releases). Set `data-theme="dark"`, `data-density="comfortable"` and `data-font="inter"` (or `plex`, `system`) on `<html>` to switch. Full guide: [`packages/ui/README.md`](packages/ui/README.md).
+Use the latest `ui-v*` tag from [Releases](https://github.com/mithunmanohar/pairwise-saas-design-system/releases). Set `data-theme="dark"`, `data-density="comfortable"`, `data-font="inter"` (or `plex`, `system`), `data-accent="steel"` (or `aubergine`, `plum`, `graphite`) and `data-nav="brand"` on `<html>` to switch. Full guide: [`packages/ui/README.md`](packages/ui/README.md).
 
 ## Repository map
 
