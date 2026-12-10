@@ -33,15 +33,18 @@ See also: [`GUIDELINES.md`](GUIDELINES.md) (status grammar, overload rules, char
 - Chart marks: 2 px lines with round joins, bars ≤ 24 px with a 4 px rounded end and 2 px gaps, and 8 px end dots with a 2 px surface ring. Labels and values use text colours, never the series colour. Every chart offers a table view.
 - Primary action = `accent` fill with `on-accent` text (one per view). Links are `accent-ink` with an underline.
 - Focus: a 2 px solid `focus-ring` (the accent's text colour), offset 2 px, on every interactive element.
-- Contrast is checked: text ≥ 4.8:1 and control borders (`border-strong`) ≥ 3:1 on every surface, in light and dark.
+- Contrast is checked: text ≥ 4.8:1 and control borders (`border-strong`) ≥ 3:1 on every surface, in light and dark; text tiers also keep APCA levels (ink ≥ Lc 90, muted ≥ 70 light / 62 dark, status and accent text ≥ 60) so dark mode keeps the same hierarchy as light.
 
 ## Type
 
 - **Atkinson Hyperlegible Next** for interface text. It's designed so that I/l/1 and O/0 can't be confused, which matters when reading SHAs and run IDs at speed. **Atkinson Hyperlegible Mono** for identifiers and code: run IDs, SHAs, paths, branch names, log lines, diffs.
 - **Font presets.** Atkinson is the default. An app can set another preset for everyone, and a person can choose their own, with `data-font` on `<html>`: `inter` (Inter with IBM Plex Mono), `plex` (IBM Plex Sans and Mono) or `system` (the device font). Presets change the family only; sizes, line heights and weights stay the same, so layouts hold.
-- Scale ratio 1.2 from 14 px: `caption` 12, `body` 14, `subheading` 16, `heading` 20, `title` 24, `figure` 29. Body weight 400; 600 only for emphasis, headings and the active state.
+- **Roles, not sizes** (GUIDELINES "Typography and text colour"): `title` 24, `heading` 20, `subheading` 16, `body` 14, `label` 14 medium, `small` 13, `label-small` 13 medium, `caption` 12, `micro` 11 (counts only), `figure` 28, `data` 13 mono. Each is a class (`.pw-label`) and a set of variables (`--text-label-size`, `-line`, `-weight`, `-tracking`); component CSS uses only these (the lint fails otherwise).
+- **Three weights, one job each:** 400 for reading, 500 for things you act on or scan (buttons, field labels, table headers, selected tab and nav), 600 for structure and emphasis (titles, headings, figures, a critical badge). Selection is shown by colour and an indicator; its weight steps only from 400 to 500, with the width reserved so nothing moves. Every font preset ships all three.
+- Display sizes are tracked in slightly (title −0.012em, figure −0.02em); headings balance their lines (`text-wrap: balance`).
 - Big figures use the sans face with proportional digits; tables and axes use tabular figures. Keep running text under about 75 characters per line.
-- Hierarchy comes from size, weight and placement, never from extra colour.
+- Hierarchy comes from size, weight and placement, never from extra colour. Text colour has three tiers only: `ink` (read this), `ink-muted` (context), `ink-disabled` (unavailable); each keeps the same perceived step in light and dark (APCA, DECISIONS #33).
+- No uppercase labels: eyebrows and kind labels are sentence case at `label-small`.
 
 ## Space, radius, density
 

@@ -4,8 +4,19 @@ Goal: a **workable, minimal** design system that apps share, so every app looks 
 and nobody builds their own components. Build only what a project needs. A component goes into the package once a
 second project needs it; until then it can live in the project.
 
-Status: `@pairwise/ui` 2.2.0 (the assistant) is released (tag `ui-v2.2.0`); 2.3.0 (accent colour) and 2.4.0 (agents
-that act) are ready to release. What each version contains: [`packages/ui/CHANGELOG.md`](packages/ui/CHANGELOG.md).
+Status: `@pairwise/ui` 2.2.0 (the assistant) is released (tag `ui-v2.2.0`); 2.3.0 (accent colour), 2.4.0 (agents
+that act) and 2.5.0 (typography and text colour) are ready to release. What each version contains: [`packages/ui/CHANGELOG.md`](packages/ui/CHANGELOG.md).
+
+## Done in 2.5.0
+- **Why:** text should read calmly, especially in dark mode. Measured with APCA, dark secondary text sank (Lc 53 vs 81
+  in light), critical red was the faintest status, 600 was used for nearly every label, 500 never loaded and sizes were
+  off-scale (DECISIONS #33).
+- **Done:** dark inks and statuses re-tuned against the Radix benchmark; weights by role (400 / 500 / 600) and
+  selection at 500, not 600; 500 shipped in every font preset; type roles and `--text-<role>-*` variables;
+  sentence-case eyebrows; aligned metric tiles; APCA tests per tier and preset; the lint fails on literal sizes and
+  weights.
+- **Next:** container queries across `Panel`, `Metric`, `KeyValueList` (#32.6, 3); revisit APCA floors when WCAG 3
+  settles.
 
 ## Done in 2.4.0
 - **Why:** to adopt Pairwise for an agent-first SaaS product, compared against current enterprise systems and agent

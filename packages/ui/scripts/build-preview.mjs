@@ -21,7 +21,7 @@ const require = createRequire(join(PKG, "package.json"));
 // Every component card (design-system/components/<Name>/preview.html) must have its component in the bundle.
 const CARDS = readdirSync(KIT, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(KIT, d.name, "preview.html"))).map((d) => d.name);
 // Same faces as dist/fonts.css.
-const FACES = [["atkinson-hyperlegible-next", [400, 600]], ["atkinson-hyperlegible-mono", [400, 500]]];
+const FACES = [["atkinson-hyperlegible-next", [400, 500, 600]], ["atkinson-hyperlegible-mono", [400, 500]]];
 
 const read = (p) => readFileSync(p, "utf8");
 for (const f of ["tokens.css", "styles.css", "index.js"]) if (!existsSync(join(PKG, "dist", f))) throw new Error(`dist/${f} missing: run the package build first`);

@@ -42,11 +42,11 @@ export const color = {
   },
   "ink-muted": {
     "light": "#5a616b",
-    "dark": "#a0a7b1"
+    "dark": "#b4bcc6"
   },
   "ink-disabled": {
     "light": "#9aa1aa",
-    "dark": "#5b626b"
+    "dark": "#737a84"
   },
   "ink-inverse": {
     "light": "#ffffff",
@@ -110,7 +110,7 @@ export const color = {
   },
   "status-critical": {
     "light": "#b42318",
-    "dark": "#ff7a6b"
+    "dark": "#ffa293"
   },
   "status-critical-surface": {
     "light": "#fdecea",
@@ -118,7 +118,7 @@ export const color = {
   },
   "status-warning": {
     "light": "#8a5300",
-    "dark": "#f7b955"
+    "dark": "#f0bc6b"
   },
   "status-warning-surface": {
     "light": "#fdf3e1",
@@ -134,7 +134,7 @@ export const color = {
   },
   "status-unknown": {
     "light": "#5b6470",
-    "dark": "#a3acb8"
+    "dark": "#b0b9c5"
   },
   "status-unknown-surface": {
     "light": "#eef0f3",

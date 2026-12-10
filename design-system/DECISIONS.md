@@ -450,6 +450,52 @@ contract.
 5. **Rejected:** a colour, gradient or glow for AI (Carbon's AI layer), a floating chat bubble, a sparkle icon, and
    rendering model-supplied HTML.
 
+## 33 · Text that reads calmly, in dark as well as light (2.5)
+
+**Problem.** Text was the least deliberate part of the system. Measured on 2.4:
+1. *Dark hierarchy was uneven.* Every token passed WCAG 2 (4.8:1), but WCAG 2's ratio is not perceptual. Under APCA,
+   `ink-muted` was Lc 81 in light and Lc 53 in dark, so the step from primary to secondary text was 23 Lc in light and
+   42 in dark: secondary text sank, and primary text glared against it. `status-critical` was the faintest status in
+   dark (Lc 52, against warning 70 and healthy 66): the one colour that asks for action read weakest. Disabled text was
+   Lc 20, below legibility.
+2. *Weight was overspent.* 44 rules set 600 and 10 set 400. Buttons, table headers, field labels, badges, metric labels
+   and every selected tab or nav item were semibold, so nothing stood out and dark screens felt heavy. Selection was a
+   400→600 jump that shifted text (hidden by a `::after` reservation hack).
+3. *Medium was declared but never loaded.* Nine rules used 500, but no preset shipped a 500 file, so it rendered as 400.
+4. *Sizes were off-scale.* 13 font sizes (9 to 29 px, including 12.5, 15, 18, 22) against 7 type tokens, with no type
+   variables; styles.css re-declared the type classes with literal values.
+5. Smaller issues: uppercase eyebrows and kind labels against the sentence-case rule; metric tiles whose rows didn't
+   line up across a strip; mono page titles that looked heavier than sans ones; saturated amber and red text that
+   glowed on dark surfaces; no `text-wrap` balancing.
+
+**Benchmark** (APCA Lc of secondary text on the panel surface, dark theme, computed from each system's published
+tokens): Radix Colors slate 60.3 / gray 61.3 (step 11), Vercel Geist 51.2, GitHub Primer 45.8, Linear ≈ 42,
+Pairwise 2.4 53.1. Primary text sits at Lc 95 to 103 in all of them. Light-theme secondary text: Pairwise 81, Radix 78,
+Primer 80.5. Status text in dark: Radix red-11 60.8, amber-11 78.3; Primer danger 41.4. Weights: Atlassian's 2025
+typography refresh moved component text to 500 and kept 400 for paragraphs; Material advises against saturated
+colours and pure white text in dark and uses fixed emphasis tiers; Linear's 2024 redesign generates its theme in LCH
+with fewer, calmer neutrals.
+
+**Decisions.**
+- Measure text with APCA as well as WCAG 2, and test it: ink ≥ Lc 90; ink-muted ≥ 70 light, ≥ 62 dark; status and
+  accent text ≥ 60; disabled ≥ 28 and ≥ 20 below muted; critical never the faintest status. Dark targets are set to
+  the best benchmark (Radix), not to the light values: raising muted text to Lc 76 in dark collapsed the hierarchy,
+  and critical at Lc 76 became pastel and lost its urgency.
+- Dark values: `ink-muted` #a0a7b1 → #b4bcc6 (Lc 53 → 65), `ink-disabled` #5b626b → #737a84 (20 → 31),
+  `status-critical` #ff7a6b → #ffa293 (52 → 64), `status-warning` #f7b955 → #f0bc6b (chroma × 0.85, no glow),
+  `status-unknown` #a3acb8 → #b0b9c5. Light values are unchanged; every WCAG and ΔE test still passes.
+- Three weights with one role each (400 read, 500 act or label, 600 structure). Selection is colour and an indicator, plus at most a 400→500 step.
+  Every font preset ships 400, 500 and 600 (from the fontsource packages already installed; no new dependency).
+- Type roles become tokens: `label`, `small`, `label-small` and `micro` join the scale, `figure` moves from 29 to 28
+  (on the scale), each style gets tracking, and `build-tokens.mjs` emits `--text-<role>-size/-line/-weight/-tracking`
+  and `--weight-*`. Component CSS uses only those; the tokens lint fails on literal sizes and weights.
+- Sentence case for eyebrows and kind labels; `text-wrap: balance` on headings, `pretty` on leads; metric tiles are a
+  column with the footer pinned, so rows align across a strip; mono titles are set at 0.92× with tighter tracking.
+
+**Rejected.** Per-theme weights (advice conflicts, and it would change line breaks between themes); pure white or
+near-black ink (glare); a second accent or coloured headings for hierarchy; uppercase small labels; fluid `clamp()`
+type (dense tools need fixed, predictable rows).
+
 ## Known limits
 
 - Charts are lightweight SVG with a table view. Swap to a charting library only if a project needs dense or interactive series.

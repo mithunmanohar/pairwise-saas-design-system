@@ -520,7 +520,7 @@ export function Metric({ label, scope, value, unit, delta, target, status, statu
   if (state === "loading") return <div className="pw-metric is-loading" aria-busy="true"><Skeleton w="40%" /><Skeleton w="60%" h={28} /><Skeleton w="50%" /></div>;
   return (
     <div className={cx("pw-metric", compact && "pw-metric--compact", state === "degraded" && "is-degraded", state === "error" && "is-error")}>
-      <div className="pw-metric__h"><span className="pw-body-strong">{label}</span>{scope ? <span className="pw-muted pw-caption">{scope}</span> : null}</div>
+      <div className="pw-metric__h"><span className="pw-label">{label}</span>{scope ? <span className="pw-muted pw-caption">{scope}</span> : null}</div>
       {state === "error" ? (
         <div className="pw-metric__err"><StatusBadge status="unknown" label="Couldn’t load" /><span className="pw-caption pw-muted">Query timed out after 30 s.</span></div>
       ) : (
