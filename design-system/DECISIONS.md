@@ -35,6 +35,7 @@ The decisions behind Pairwise, in the order they were made. Each entry keeps the
 | 29 | **An assistant built from Pairwise parts** (2.2) | AI must feel native: the same chrome, status grammar and ownership model as the rest of the app, not a separate chat product. Extend existing components first (TopBar, AppShell, Drawer, CodeBlock, FileUpload, Avatar), add only the assistant-specific parts, and mark AI content with an icon and a label, never a colour. Markdown comes from markdown-to-jsx (MIT). Audit, contracts and the deferred list are below. |
 | 30 | **Structured answers, and a tinted way in** (2.2) | Agents produce a lot of information, and one long Markdown answer reads like an article. Answers are typed blocks (summary, rows, figures, next step, evidence) drawn by `AssistantAnswer`, with built-in limits, so the shape guides attention and an agent can't flood the panel. Identifiers and the next step get neutral tints. The launcher gets the system's only non-status tint (`assistant`, `assistant-surface`), at the owner's request, so the way in is easy to find; it is a deliberate exception to #2, and AI content itself stays neutral. |
 | 31 | **One accent hue, chosen per app** (2.3; amends #2 and #30) | Teams found the ink-only look dull, especially in light mode: under 1 % of the pixels on most demo screens carried any colour, and primary actions, links and the current page were told apart only by weight. Most of the systems we compared spend a colour on interaction (a blue accent, a brand role, or a seed colour). Pairwise now has one `accent` for interaction and place: the primary button, links, checked controls, the selected tab, nav item and tree row, progress and focus. The greys carry a trace of the same hue. Status keeps its own colours and the accent is tested to stay at least ΔE2000 20 from every status hue, so red still means "act now". Apps pick a preset with `data-accent` (Ocean by default; Steel, Aubergine, Plum, and Graphite for the old ink-only look) and can opt in to a branded side nav with `data-nav="brand"`. The assistant launcher follows the accent instead of its own indigo, so an app has one hue, not two. |
+| 32 | **Agents that act, and parts that respond to their container** (2.4) | Leading systems and agent protocols (Carbon for AI, Polaris, AG-UI, human-oversight rules) now expect agents to show a plan, their tool calls and an approval before a change, and components to adapt to the space they are given. Pairwise adds `AgentPlan`, `ToolCall` and `ApprovalCard` in its own status grammar, answer blocks for them, and container queries for answers. Nothing in its philosophy changes: no AI colour, the app owns the model, behaviour from proven libraries. [32](#32--pairwise-for-agents-benchmark-proposal-and-the-first-slice-24) has the benchmark and the gate decisions. |
 
 ## 29 · The assistant: audit, proposal and what was built (2.2)
 
@@ -291,7 +292,7 @@ Its element overrides map straight onto Pairwise components. The bundle cost fal
 
 ### 29.5 Deferred: candidates, not commitments
 
-- **Priority 2: agents that act.**
+- **Priority 2: agents that act.** (The plan, tool calls and approval shipped in 2.4: see #32.)
   - Agent status and an execution timeline: `Timeline` with step kinds + `ProgressBar`.
   - Tool-call cards: `Disclosure` + `KeyValueList` for the inputs and outputs + `CodeBlock`.
   - A plan with ordered steps, impact and risk. Risk maps to status: info = read-only, warning = changes resources,
@@ -336,6 +337,119 @@ Its element overrides map straight onto Pairwise components. The bundle cost fal
 - **The top-bar launcher changed every demo screenshot in the top-bar strip only.** This was checked by pixel diff;
   nothing else on any screen moved. The data under the default selection is unchanged.
 
+## 32 · Pairwise for agents: benchmark, proposal and the first slice (2.4)
+
+**Goal.** Pairwise should be a world-class base for a SaaS product whose users work alongside agents. That needs
+three things:
+- agents that plan, call tools and ask before they change anything, drawn in the same grammar as the rest of the app;
+- layouts that respond to the space a part is given, not only to the window;
+- a system that coding agents can read as easily as people can.
+
+This is an enhancement of the existing philosophy, not a rebuild. Everything in 32.1 stays.
+
+### 32.1 What stays (the essence)
+
+| Principle | Where it is decided | Still true in 2.4 |
+|---|---|---|
+| Quiet chrome, one accent hue for interaction and place | #2, #31 | Yes. The new parts use the accent only for their primary button and focus. |
+| Exceptions first; healthy is quiet; status is icon + word + colour | GUIDELINES | Yes. Risk and step state reuse it: read-only steps are quiet words, a destructive step is a critical badge. |
+| AI is marked by icon, label and layout, never a colour of its own, a gradient, a glow or a sparkle | #29, #30 | Yes. See 32.2: we keep this on purpose where others don't. |
+| Answers are typed blocks, not long Markdown | #30 | Yes, and extended: `plan`, `tools`, `approval`. |
+| The app owns the model; components never call one | #29 | Yes. The new parts never call a model or a tool, and they report decisions through callbacks. |
+| Tokens only; behaviour from proven libraries | #9, #20, #26 | Yes. No new tokens and no new dependency. The confirm step reuses the Radix `Modal`; folding uses native `<details>`. |
+| Evidence-led scope: build what a project needs now | #24 | Yes. Only DECISIONS #29.5 Priority 2's core shipped; everything else is a gate decision (32.6). |
+
+### 32.2 Benchmark: what leading systems and standards do now (December 2026)
+
+| Practice | Who | Where Pairwise stood (2.3) | Verdict |
+|---|---|---|---|
+| An AI label on every AI component, opening an explainability popover | IBM Carbon for AI | "About this answer" popover (model, context, tools) and the assistant icon + label | **Already covered.** Carbon also draws AI with its own gradient "AI layer". **Rejected**: AI marked by colour competes with status and the accent (#29). |
+| Human-in-the-loop approval of risky tool calls: approve / edit / reject, risk-tiered, auditable, with a default when nobody answers | Agent SDKs (Cloudflare `needsApproval`, LangGraph interrupts); EU AI Act Article 14 (human oversight, from 2 August 2026) | Only "real changes use the danger confirm `Modal`", with no approval part | **Gap → built:** `ApprovalCard` (risk, diff, reversibility, expiry, who decided, no-permission state). |
+| An agent's run streamed as typed events: lifecycle, text, tool calls, state, interrupts | AG-UI protocol | Messages and answer blocks only | **Gap → built:** `AgentPlan` and `ToolCall`, plus a mapping from those events to props (32.5). |
+| Agents send declarative UI (JSON) that the client renders from its own components | A2UI, MCP Apps | `AssistantAnswer` blocks: the same idea, already typed | **Ahead.** The open question is a data-only wire schema (32.6, 1). |
+| Components respond to their container, not the viewport | Shopify Polaris (query containers); web.dev Baseline | Viewport media queries only (640 px). The 400 px panel and a page got the same layout. | **Gap → built for answers and agent parts.** The rest is a gate decision (32.6, 3). |
+| The design system as context for AI coding agents: llms.txt, machine-readable inventories, MCP servers | Atlassian ("context engine"), shadcn registry + MCP, WordPress design-system MCP | `dist/COMPONENTS.md`: every README and its props in one file | **Mostly covered.** A JSON manifest, llms.txt and an MCP server are gate decisions (32.6, 2). |
+
+Sources: carbondesignsystem.com/guidelines/carbon-for-ai; carbondesignsystem.com/components/ai-label/usage;
+github.com/ag-ui-protocol/ag-ui; shopify.dev Polaris "query container"; web.dev "Container queries and units in
+action"; atlassian.com "Atlassian Design System: building the context engine for the AI era"; ui.shadcn.com/docs/mcp;
+developer.wordpress.org design-system MCP; dataiku.com "Human-in-the-loop AI agents".
+
+### 32.3 Gap analysis, by pillar
+
+**A. Agent-native (agents that act).**
+
+| Need | Existing part | Verdict |
+|---|---|---|
+| The plan: ordered steps, their state, their risk | `Timeline` (an event feed, past tense), `ProgressBar` | **New: `AgentPlan`.** A timeline records what happened; a plan says what will happen and asks to be read first. Progress reuses `ProgressBar` (determinate, no shimmer). |
+| The evidence: what each tool was called with and returned | `Disclosure`, `KeyValueList`, `CodeBlock` | **New: `ToolCall`**, composed from exactly those three. |
+| Approval before a change | the critical `Modal` | **New: `ApprovalCard`.** It sits in the conversation, so the decision stays on record. A destructive approval still asks again in the critical `Modal`. |
+| Risk words | status grammar | **Reuse:** read = quiet words, change = warning badge, destructive = critical badge. |
+| Answer blocks | `AnswerBlock` | **Extend:** `plan`, `tools`, `approval`. |
+| Pause, resume, cancel, retry | `Button` | **Reuse** in `AgentPlan actions`; no new prop beyond the slot. |
+| Long-running tasks, notifications, handoff, generated forms | | **Later** (Priority 3, #29.5). |
+
+**B. Responsive.** The assistant made one answer appear at three widths: the 400 px docked panel, the expanded panel
+(up to 760 px) and a page. Viewport media queries can't tell those apart. 2.4 makes `.pw-answer`, `.pw-plan` and
+`.pw-approval` size containers:
+- a four-figure `MetricStrip` becomes two by two under 440 px;
+- `KeyValueList` rows stack under 280 px;
+- plan rows and the approval buttons re-flow.
+
+Pages are unchanged.
+
+**C. Polish.** The new parts follow every visual rule: panels with a border and no shadow, 6 px container radius,
+sentence case, tabular figures, and identifiers in mono. Wider polish (a type-scale review, a streaming fade for new
+blocks, skeletons per block kind) waits for evidence. There is no complaint about it today, and each item would be a
+visible change on every screen.
+
+**D. Agent-readable.** `dist/COMPONENTS.md` now covers the agent parts and their types, and its preamble tells coding
+agents when to use a plan, tool calls and an approval. The `AssistantAnswer` README's model instructions now include
+the agent blocks.
+
+### 32.4 What 2.4 ships
+
+- `AgentPlan`, `ToolCall`, `ApprovalCard` (`agent.tsx`), with types `AgentRisk`, `AgentStepState`, `AgentRunStatus`,
+  `AgentStep`, `ApprovalState`, `ApprovalDecision`.
+- `AnswerBlock` gains `plan`, `tools` and `approval`.
+- Container queries for answers and agent parts.
+- Cards and READMEs for the three parts, an e2e fixture with keyboard, focus and container-query tests, and axe on all
+  of it in both themes.
+- No new tokens, dependencies or icons, and no prop is renamed or removed. 2.3 code builds unchanged.
+
+**Visible change to existing components:** inside an answer narrower than 440 px, a `MetricStrip` with four figures is
+two by two instead of three plus one, and each figure has a hairline above it when it wraps. Nothing changes on pages.
+
+### 32.5 Mapping an agent's events to props
+
+For apps whose agent speaks AG-UI, or a similar event stream. The components hold no protocol code; this is the
+contract.
+
+| Event | Props |
+|---|---|
+| `RUN_STARTED` / `RUN_FINISHED` / `RUN_ERROR` | `AgentPlan status`: `running` / `completed` / `failed`; `AssistantMessage status` |
+| `STEP_STARTED` / `STEP_FINISHED` | the step's `state`: `running` → `done`, and its `duration` |
+| `TOOL_CALL_START` / `_ARGS` / `_END` / `_RESULT` | a `ToolCall`: `state: 'running'`, then `input`, then `output` (or `error`) |
+| An interrupt that needs approval | the step's `state: 'awaiting'`, plan `status: 'awaiting'`, an `ApprovalCard`, and the launcher's "needs input" state |
+| The person decides | `ApprovalCard onDecision` → the app resumes the run with the decision and records who decided |
+| `TEXT_MESSAGE_*` | `text` blocks, streamed (`AssistantAnswer streaming`) |
+| `STATE_DELTA` | the app applies the patch and passes new blocks; components are stateless about the run |
+
+### 32.6 Decisions at the gate (for the owner)
+
+1. **A wire format for answers.** Today `AnswerBlock` holds callbacks and React nodes, so a model can't emit it as
+   is. Proposal: a data-only `AnswerBlockData` type plus a JSON Schema in the package (`@pairwise/ui/answer-schema`),
+   with actions named by id and resolved by the app. Recommended for 2.5. It is what makes structured output and MCP
+   Apps plug in directly.
+2. **Agent-readable distribution.** Recommended: `components.json` (name, group, summary, props) and `llms.txt` on
+   the Pages site, both generated by `build-catalogue.mjs`. An MCP server only when a team asks, because it adds a
+   dependency and a service to run.
+3. **Container queries across the system** (`Panel`, `Metric`, `KeyValueList`, the `DataTable` toolbar,
+   `PageHeader`): a visible change on pages that needs before/after screenshots. Recommended for 2.5, one PR.
+4. **Priority 3** (long-running agent tasks, notifications, handoff, generated forms): wait for a project (#24).
+5. **Rejected:** a colour, gradient or glow for AI (Carbon's AI layer), a floating chat bubble, a sparkle icon, and
+   rendering model-supplied HTML.
+
 ## Known limits
 
 - Charts are lightweight SVG with a table view. Swap to a charting library only if a project needs dense or interactive series.
@@ -348,5 +462,7 @@ Its element overrides map straight onto Pairwise components. The bundle cost fal
   DataTable's Tree view groups the rows it is given, so page or filter on the server for large estates.
 - The assistant panel has a fixed width (`assistant-width`) and doesn't resize; it expands to the content area
   instead. A resizable panel waits for a project that asks, and then uses a library.
+- Container queries are used only inside answers and agent parts (`.pw-answer`, `.pw-plan`, `.pw-approval`); the rest of
+  the system still responds to the window (#32.6, 3).
 - Markdown renders CommonMark + GFM tables through markdown-to-jsx; footnotes and HTML are not rendered as such.
 - Density is inherited from `<html data-density>`; a nested `data-density="compact"` (which AppShell sets by default) does not switch a comfortable page back to compact. Kept on purpose: set density once, on `<html>`.

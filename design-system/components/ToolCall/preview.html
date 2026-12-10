@@ -1,0 +1,27 @@
+<!-- @dsCard group="Assistant" height=420 -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ToolCall</title>
+<style>
+.pv{padding:16px;display:grid;gap:14px;align-content:start;color:var(--ink)}
+.pv-row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.pv-cell{display:grid;gap:6px;justify-items:stretch;min-width:0}
+.pv-lab{font:11px/16px var(--font-mono);color:var(--ink-muted)}
+</style></head>
+<body><div id="root" class="pv"></div>
+<script>
+var C = window.Pairwise, h = React.createElement, F = React.Fragment, useState = React.useState;
+function cell(label, el, w){ return h('div',{className:'pv-cell',style:w?{width:w}:undefined}, h('span',{className:'pv-lab'}, label), el); }
+function row(){ return h('div',{className:'pv-row'}, Array.prototype.slice.call(arguments)); }
+var noop = function(){};
+function Demo(){
+  return h('div',{style:{display:'grid',gap:6,maxWidth:480}},
+    h(C.ToolCall,{name:'metrics.query', title:'Read p95 latency for checkout-api', duration:'1.2 s', defaultOpen:true,
+      input:[{label:'service',value:'checkout-api',mono:true},{label:'metric',value:'latency.p95',mono:true},{label:'window',value:'Last hour'}],
+      output:'{ "p95_ms": 840, "target_ms": 500, "since": "13:40" }'}),
+    h(C.ToolCall,{name:'deploys.list', title:'List deploys of checkout-api', state:'running'}),
+    h(C.ToolCall,{name:'deploys.rollback', title:'Roll back checkout-api to v2.14.0', state:'awaiting', risk:'change'}),
+    h(C.ToolCall,{name:'registry.delete', title:'Delete the v2.15.0 image', state:'failed', risk:'destructive', duration:'0.4 s', error:"Permission denied: the agent's role can't delete images."}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body></html>

@@ -245,6 +245,24 @@ test.describe("the demo's assistant (2.2)", () => {
   });
 });
 
+test("an agent that acts: plan the rollback, approve it, and the plan completes (2.4)", async ({ page }) => {
+  await page.goto("/examples/dist/demo.html?frozen=1&state=assistant&theme=dark#/incidents/INC-2041");
+  const panel = page.getByRole("dialog", { name: "Assistant" });
+  await panel.getByRole("button", { name: "Plan the rollback" }).click();
+  const plan = panel.getByRole("region", { name: "Plan by Deploy agent" });
+  await expect(plan).toContainText("Waiting for your approval");
+  await expect(plan.locator("li[aria-current=step]")).toContainText("Roll back checkout-api to v2.14.0");
+  const card = panel.getByRole("region", { name: "Roll back checkout-api to v2.14.0" });
+  await expect(card).toContainText("Can be undone");
+  const { axe } = await import("./helpers");
+  expect((await axe(page)).map((v) => v.id)).toEqual([]);
+  await card.getByRole("button", { name: "Approve: Roll back checkout-api to v2.14.0" }).click();
+  await expect(card.locator(".pw-approval__out")).toBeFocused();
+  await expect(card).toContainText("Approved");
+  await expect(plan).toContainText("Completed");
+  await expect(plan.locator(".pw-plan__steps > li").nth(3)).toContainText("Done");
+});
+
 test("the demo has no axe violations with the assistant open (dark and light)", async ({ page }) => {
   test.setTimeout(120_000);
   const { axe } = await import("./helpers");

@@ -7,6 +7,7 @@ import { Button, Skeleton } from "./core";
 import { CodeBlock } from "./actions";
 import { Markdown } from "./markdown";
 import { AnswerSummary, AttentionList, MetricStrip, NextStep, Disclosure } from "./content";
+import { AgentPlan, ToolCall, ApprovalCard } from "./agent";
 
 export function AssistantAnswer({ blocks, streaming, sources, onSource, entities }: AssistantAnswerProps) {
   const lastText = blocks.reduce((n, b, i) => (b.type === "text" ? i : n), -1);
@@ -25,6 +26,13 @@ export function AssistantAnswer({ blocks, streaming, sources, onSource, entities
       case "code": return <CodeBlock key={i} code={b.code} title={b.title} diff={b.diff} maxHeight={240} />;
       case "steps": return <Disclosure key={i} summary={b.title ?? "How this was worked out"} meta={`${b.steps.length} step${b.steps.length === 1 ? "" : "s"}`}><ol className="pw-steps">{b.steps.map((s) => <li key={s}>{s}</li>)}</ol></Disclosure>;
       case "custom": return <React.Fragment key={i}>{b.content}</React.Fragment>;
+      case "plan": { const { type: _t, ...p } = b; return <AgentPlan key={i} {...p} />; }
+      case "tools": return (
+        <Disclosure key={i} className="pw-tools" summary={b.title ?? "Tool calls"} meta={`${b.calls.length} call${b.calls.length === 1 ? "" : "s"}`}>
+          <ul className="pw-tools__list">{b.calls.map((c, j) => <li key={c.name + j}><ToolCall {...c} /></li>)}</ul>
+        </Disclosure>
+      );
+      case "approval": { const { type: _t, ...p } = b; return <ApprovalCard key={i} {...p} />; }
     }
   };
   return (

@@ -1,0 +1,36 @@
+<!-- @dsCard group="Assistant" height=560 -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AgentPlan</title>
+<style>
+.pv{padding:16px;display:grid;gap:14px;align-content:start;color:var(--ink)}
+.pv-row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.pv-cell{display:grid;gap:6px;justify-items:stretch;min-width:0}
+.pv-lab{font:11px/16px var(--font-mono);color:var(--ink-muted)}
+</style></head>
+<body><div id="root" class="pv"></div>
+<script>
+var C = window.Pairwise, h = React.createElement, F = React.Fragment, useState = React.useState;
+function cell(label, el, w){ return h('div',{className:'pv-cell',style:w?{width:w}:undefined}, h('span',{className:'pv-lab'}, label), el); }
+function row(){ return h('div',{className:'pv-row'}, Array.prototype.slice.call(arguments)); }
+var noop = function(){};
+var STEPS = [
+  { id:'1', title:'Read p95 latency for checkout-api', detail:'metrics.query · last hour', state:'done', duration:'1.2 s' },
+  { id:'2', title:'Find the deploy before the slowdown', detail:'deploys.list · run_8f3k2', state:'done', duration:'0.8 s' },
+  { id:'3', title:'Roll back checkout-api to v2.14.0', detail:'checkout-api · prod / region-a', risk:'change', state:'awaiting' },
+  { id:'4', title:'Confirm p95 returns under 300 ms', detail:'metrics.query · 10 min after the rollback' }
+];
+var PROPOSED = STEPS.map(function(s){ return { id:s.id, title:s.title, detail:s.detail, risk:s.risk }; });
+PROPOSED.push({ id:'5', title:'Delete the v2.15.0 image', detail:'registry · sample-repo', risk:'destructive' });
+function Demo(){
+  return h(F,null,
+    row(
+      cell('Proposed (default)', h(C.AgentPlan,{steps:PROPOSED, agent:'Deploy agent', actions:h(F,null,h(C.Button,{size:'sm',variant:'primary'},'Run plan'),h(C.Button,{size:'sm'},'Edit'))}), 440),
+      cell('Running, waiting at an approval', h(C.AgentPlan,{steps:STEPS, status:'awaiting', agent:'Deploy agent', actions:h(C.Button,{size:'sm'},'Cancel run')}), 440)),
+    cell('Failed, in a narrow container (320 px)', h(C.AgentPlan,{status:'failed', steps:[
+      { id:'a', title:'Read p95 latency for checkout-api', state:'done', duration:'1.2 s' },
+      { id:'b', title:'Roll back checkout-api to v2.14.0', risk:'change', state:'failed', duration:'31 s', detail:'Rollback timed out after 30 s.' },
+      { id:'c', title:'Confirm p95 returns under 300 ms', state:'skipped' }], actions:h(C.Button,{size:'sm'},'Retry step 2')}), 320));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body></html>

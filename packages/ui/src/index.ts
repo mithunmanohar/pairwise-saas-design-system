@@ -16,4 +16,5 @@ export type { TreeIndexEntry } from "./hierarchy";
 export { Disclosure, Citation, SourceList, ResourceCard, EntityRef, AnswerSummary, AttentionList, MetricStrip, NextStep } from "./content";
 export { Markdown } from "./markdown";
 export { AssistantAnswer } from "./answer";
+export { AgentPlan, ToolCall, ApprovalCard } from "./agent";
 export { ContextBar, PromptComposer, AssistantMessage, AssistantPanel, AssistantProvider, useAssistant, useAssistantContext } from "./assistant";

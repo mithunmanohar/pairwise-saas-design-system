@@ -3,6 +3,30 @@
 All notable changes to `@pairwise/ui`. Versions follow semver:
 **patch** (1.0.x) = fixes, **minor** (1.x.0) = new components or props, **major** (x.0.0) = changes that may need edits in your project.
 
+## 2.4.0 (2026-12-10)
+
+Agents that act: a plan, its tool calls and an approval before anything changes, drawn in Pairwise's own status
+grammar (DECISIONS #32, GUIDELINES "Agents that act"). Answers lay out by the width they are given. Everything is
+additive: no new tokens, icons or dependencies, and no prop renamed or removed, so 2.3 code builds unchanged.
+
+- **New components:**
+  - `AgentPlan`: ordered steps with state, risk, time and folded details; it says "Proposed. Nothing has run yet."
+    until it runs, then shows determinate progress.
+  - `ToolCall`: one call, folded, with its arguments, output or error.
+  - `ApprovalCard`: approve or reject a change, with what it touches, the diff, whether it can be undone, who asks and
+    when it lapses. A destructive approval asks again in the critical `Modal`. The outcome replaces the buttons and
+    takes focus.
+- **Types (new):** `AgentRisk`, `AgentStepState`, `AgentRunStatus`, `AgentStep`, `AgentPlanProps`, `ToolCallProps`,
+  `ApprovalState`, `ApprovalDecision`, `ApprovalCardProps`.
+- **`AnswerBlock` (new kinds):** `plan`, `tools` (calls folded under "Tool calls"), `approval`.
+- **Container queries (visible change, inside answers only):** `.pw-answer`, `.pw-plan` and `.pw-approval` are size
+  containers. Under 440 px, a `MetricStrip` with four figures is two by two (it was three plus one), and wrapped
+  figures get a hairline above them. Under 280 px, `KeyValueList` rows stack. Pages are unchanged.
+- **For coding agents:** `dist/COMPONENTS.md` includes the agent parts and their types; its preamble and the
+  `AssistantAnswer` model instructions cover `plan`, `tools` and `approval`.
+- **The demo:** "Plan the rollback" on an incident's answer opens a deploy agent's plan that waits for your approval.
+  Approving runs the scripted plan to completion; nothing in the sample data changes.
+
 ## 2.3.0 (2026-11-30)
 
 Colour: one accent hue for interaction and place, chosen per app (DECISIONS #31). Teams found the ink-only look dull,

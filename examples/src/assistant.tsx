@@ -8,7 +8,7 @@ import { useSyncExternalStore } from "react";
 import {
   AssistantPanel, AssistantMessage, AssistantAnswer, PromptComposer, ContextBar, StateBlock,
   useAssistant, type AnswerBlock, type AttentionItem, type EntityRefProps, type AssistantContextItem, type AssistantSource, type AssistantFeedback,
-  type AssistantMessageStatus, type PromptSuggestion, type PromptCommand, type TopBarAssistant, type UploadItem,
+  type AssistantMessageStatus, type PromptSuggestion, type PromptCommand, type TopBarAssistant, type UploadItem, type ApprovalState, type AgentStepState,
 } from "@pairwise/ui";
 import { services, incidents, incidentById, isOpen, deploys, repos, members, workspaces, serviceByName, type Incident, type Service } from "./data";
 import { RESOURCE_TYPES, SCOPE_TREE, inScope, pathBelow, rollup, serviceOwner, unitById, workspaceOwner, type Resource } from "./org";
@@ -18,8 +18,10 @@ import { share, varyInt, varyRound, type Selection } from "./vary";
 interface Answer { blocks: AnswerBlock[]; sources: AssistantSource[]; followUps: PromptSuggestion[]; announce: string }
 interface Msg { id: string; who: "person" | "assistant"; text: string; status: AssistantMessageStatus; answer?: Answer; shown?: number; feedback?: AssistantFeedback; context?: string[] }
 interface Conv { id: string; title: string; updated: string; messages: Msg[] }
-interface State { convs: Conv[]; activeId: string | null; busy: string | null; announcement: string; unread: boolean; draft: string; removed: string[]; added: AssistantContextItem[]; files: UploadItem[] }
-let state: State = { convs: [], activeId: null, busy: null, announcement: "", unread: false, draft: "", removed: [], added: [], files: [] };
+/** A scripted agent run, per answer: the approval's state and how far the plan got after it. */
+interface Run { approval: ApprovalState; decidedBy?: string; progress: number }
+interface State { convs: Conv[]; activeId: string | null; busy: string | null; announcement: string; unread: boolean; draft: string; removed: string[]; added: AssistantContextItem[]; files: UploadItem[]; runs: Record<string, Run> }
+let state: State = { convs: [], activeId: null, busy: null, announcement: "", unread: false, draft: "", removed: [], added: [], files: [], runs: {} };
 const subs = new Set<() => void>();
 const set = (patch: Partial<State>) => { state = { ...state, ...patch }; subs.forEach((f) => f()); };
 const useStore = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => state);
@@ -140,7 +142,7 @@ function investigate(sel: Selection, id: string): Answer {
         "- Customers see slow checkouts, not failures.",
       ].join("\n") },
       { type: "code", title: "retry.yaml in " + (dep?.pr ?? "#1482"), code: "@@ payments client @@\n timeout: 2s\n-retries: 1\n+retries: 3\n+retry_on: [timeout, 503]", diff: true },
-      { type: "next", text: `Roll back ${inc.service} to \`v2.14.0\`, then confirm p95 returns under ${svc?.slo ?? 300} ms.`, actions: [{ label: `Open ${inc.service}`, onSelect: open("services/" + inc.service) }, { label: "Draft a status update", onSelect: () => askAgain("Draft a status update") }] },
+      { type: "next", text: `Roll back ${inc.service} to \`v2.14.0\`, then confirm p95 returns under ${svc?.slo ?? 300} ms.`, actions: [{ label: "Plan the rollback", onSelect: () => askAgain(`Roll back ${inc.service}`) }, { label: `Open ${inc.service}`, onSelect: open("services/" + inc.service) }] },
       { type: "steps", steps: ["Read the incident timeline and the alert", `Compared ${inc.service}'s latency with deploys in the last 2 hours`, "Read the diff of the deploy that preceded the alert", "Checked the error rate for failed payments"] },
     ],
     sources: [src("dep", `Deploy ${dep?.id ?? "dep_9a1"}, ${inc.service} ${dep?.version ?? ""}`.trim(), { kind: "Deployment", updated: dep?.when }),
@@ -149,6 +151,58 @@ function investigate(sel: Selection, id: string): Answer {
     followUps: [{ label: "Who should review the rollback?" }],
     announce: `Assistant replied: ${inc.id} most likely comes from deploy ${dep?.version ?? ""}.`,
   };
+}
+/** An agent that acts: a plan that waits at an approval. The run's state lives in the store (live()). */
+function rollback(sel: Selection, name: string): Answer {
+  const svc = serviceByName(name);
+  const dep = deploys.find((d) => d.service === name);
+  const p95 = svc ? varyInt(sel, "p95-" + svc.name, svc.p95) : 0;
+  return {
+    blocks: [
+      { type: "summary", text: `The deploy agent can roll ${name} back to v2.14.0. It needs your approval first; in this demo nothing really changes.`, status: "warning", statusLabel: "Needs approval" },
+      { type: "plan", agent: "Deploy agent", status: "awaiting", steps: [
+        { id: "read", title: `Read p95 latency for ${name}`, detail: `metrics.query · ${runtime(sel)}`, state: "done", duration: "1.2 s" },
+        { id: "find", title: "Find the deploy before the slowdown", detail: `deploys.list · ${dep?.id ?? "dep_9a1"}`, state: "done", duration: "0.8 s" },
+        { id: "roll", title: `Roll back ${name} to v2.14.0`, detail: `${name} · ${runtime(sel)}`, risk: "change", state: "awaiting" },
+        { id: "check", title: `Confirm p95 returns under ${svc?.slo ?? 300} ms`, detail: "metrics.query · 10 min after the rollback" },
+      ] },
+      { type: "approval", title: `Roll back ${name} to v2.14.0`, requestedBy: "Deploy agent", reversible: true, undo: `redeploy ${dep?.version ?? "v2.15.0"}`, expires: "in 15 min",
+        facts: [{ label: "Service", value: name, mono: true }, { label: "Environment", value: runtime(sel) }, { label: "p95 now", value: `${p95} ms` }],
+        diff: `@@ ${name} @@\n-image: ${name}:${dep?.version ?? "v2.15.0"}\n+image: ${name}:v2.14.0`, diffTitle: "Deployment" },
+      { type: "tools", calls: [
+        { name: "metrics.query", title: `Read p95 latency for ${name}`, duration: "1.2 s", input: [{ label: "service", value: name, mono: true }, { label: "metric", value: "latency.p95", mono: true }, { label: "window", value: "Last hour" }], output: `{ "p95_ms": ${p95}, "objective_ms": ${svc?.slo ?? 300} }` },
+        { name: "deploys.list", title: `List deploys of ${name}`, duration: "0.8 s", input: [{ label: "service", value: name, mono: true }], output: `[{ "id": "${dep?.id ?? "dep_9a1"}", "version": "${dep?.version ?? "v2.15.0"}", "at": "${dep?.when ?? "14:29"}" }]` },
+      ] },
+    ],
+    sources: [src("dep", `Deploy ${dep?.id ?? "dep_9a1"}, ${name} ${dep?.version ?? ""}`.trim(), { kind: "Deployment", updated: dep?.when })],
+    followUps: [{ label: "Draft a status update" }],
+    announce: `Assistant replied: the deploy agent needs your approval to roll back ${name}.`,
+  };
+}
+/** The run's live state applied to the answer's plan and approval blocks. */
+const STEP_AFTER: AgentStepState[][] = [["awaiting", "pending"], ["running", "pending"], ["done", "running"], ["done", "done"]];
+function withRun(blocks: AnswerBlock[], msgId: string): AnswerBlock[] {
+  const r = state.runs[msgId] ?? { approval: "pending", progress: 0 };
+  return blocks.map((b) => {
+    if (b.type === "approval") return { ...b, state: r.approval, decidedBy: r.decidedBy, onDecision: (d) => decideRun(msgId, d) };
+    if (b.type === "plan") {
+      const rejected = r.approval === "rejected";
+      const [roll, check] = rejected ? ["cancelled", "cancelled"] as AgentStepState[] : STEP_AFTER[r.progress]!;
+      return { ...b, status: rejected ? "cancelled" : r.progress === 0 ? "awaiting" : r.progress === 3 ? "completed" : "running",
+        steps: b.steps.map((st) => (st.id === "roll" ? { ...st, state: roll, duration: roll === "done" ? "24 s" : undefined } : st.id === "check" ? { ...st, state: check, duration: check === "done" ? "10 min" : undefined } : st)) };
+    }
+    return b;
+  });
+}
+let runTimer: number | undefined;
+function decideRun(msgId: string, d: "approved" | "rejected") {
+  const at = { approval: d, decidedBy: `Dev A at ${now()}` } as const;
+  if (d === "rejected") { set({ runs: { ...state.runs, [msgId]: { ...at, progress: 0 } }, announcement: "Rollback rejected. Nothing was changed." }); return; }
+  const step = (progress: number) => set({ runs: { ...state.runs, [msgId]: { ...at, progress } } });
+  step(live() ? 1 : 3);
+  if (!live()) { set({ announcement: "Rollback approved. The plan completed." }); return; }
+  window.clearTimeout(runTimer);
+  runTimer = window.setTimeout(() => { step(2); runTimer = window.setTimeout(() => { step(3); set({ announcement: "The plan completed." }); }, 1400); }, 1400);
 }
 function owns(sel: Selection): Answer {
   const r = rollup(sel.scope, sel.mode);
@@ -225,6 +279,7 @@ function respond(prompt: string, sel: Selection, p: PageInfo | null, ctx: Assist
   const inc = /inc-\d+/i.exec(prompt)?.[0]?.toUpperCase() ?? (p?.section === "incidents" && p.id ? p.id : undefined);
   const svc = services.find((s) => q.includes(s.name))?.name ?? ctx.find((c) => c.kind === "entity" && serviceByName(c.label))?.label;
   if (/status update|shorter/.test(q)) return statusUpdate(sel);
+  if (/roll ?back/.test(q)) return rollback(sel, svc ?? (inc ? incidentById(inc)?.service : undefined) ?? "checkout-api");
   if (inc && /investigat|why|cause|incident/.test(q + (p?.section === "incidents" ? " incident" : ""))) return investigate(sel, inc);
   if (/spend|cost|budget|squad/.test(q)) return spend(sel);
   if (svc && !/attention/.test(q)) return service(sel, svc);
@@ -260,6 +315,8 @@ const plain = (a: Answer) => a.blocks.map((b) => {
     case "next": return `Next step: ${b.text}`;
     case "code": return b.code;
     case "steps": return b.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
+    case "plan": return "Plan:\n" + b.steps.map((s, i) => `${i + 1}. ${s.title}`).join("\n");
+    case "approval": return `Approval needed: ${b.title}`;
     default: return "";
   }
 }).filter(Boolean).join("\n\n");
@@ -355,7 +412,7 @@ export function DemoAssistant({ go, context }: { go: (path: string) => void; con
     <AssistantPanel open={a.open} onClose={() => a.setOpen(false)} expanded={a.expanded} onExpandedChange={a.setExpanded}
       conversations={s.convs} activeId={s.activeId} onSelectConversation={(id) => { stop(); set({ activeId: id }); }}
       onNewConversation={() => { stop(); set({ activeId: null, announcement: "" }); }} announcement={s.announcement}
-      empty={<StateBlock kind="empty" title="Ask about what you're looking at" body={`${PAGE_HELP[page?.section ?? ""] ?? "It sees this page and the scope you've chosen"}. Answers come with sources and it can't change anything. This demo's answers are scripted.`} />}
+      empty={<StateBlock kind="empty" title="Ask about what you're looking at" body={`${PAGE_HELP[page?.section ?? ""] ?? "It sees this page and the scope you've chosen"}. Answers come with sources, and nothing changes unless you approve it. This demo's answers are scripted.`} />}
       composer={
         <PromptComposer value={s.draft} onChange={(v) => set({ draft: v })} onSubmit={ask} busy={!!s.busy} onStop={stop} maxLength={600}
           suggestions={conv?.messages.length ? undefined : sug} onSuggestion={(x) => ask(x.prompt ?? x.label)}
@@ -376,7 +433,7 @@ export function DemoAssistant({ go, context }: { go: (path: string) => void; con
             copyText={m.answer ? plain(m.answer) : undefined} onRegenerate={m.answer ? () => stream(m.id, m.answer!) : undefined}
             provenance={{ generated: conv?.updated ?? "", model: "Scripted demo answers", context: m.context, tools: ["services.read", "incidents.read", "costs.read"] }}
             followUps={m.answer?.followUps} onFollowUp={(f) => ask(f.prompt ?? f.label)}>
-            {m.answer ? <AssistantAnswer blocks={m.status === "streaming" ? partial(m.answer.blocks, m.shown ?? 0) : m.status === "stopped" ? partial(m.answer.blocks, m.shown ?? 0) : m.answer.blocks}
+            {m.answer ? <AssistantAnswer blocks={withRun(m.status === "streaming" || m.status === "stopped" ? partial(m.answer.blocks, m.shown ?? 0) : m.answer.blocks, m.id)}
               streaming={m.status === "streaming"} sources={sources(m)} onSource={() => undefined} entities={ENTITIES} /> : null}
           </AssistantMessage>
         ))}

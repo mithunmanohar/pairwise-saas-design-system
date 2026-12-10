@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   AppShell, SideNav, TopBar, AssistantPanel, AssistantMessage, PromptComposer, ContextBar, AssistantProvider, useAssistant, useAssistantContext,
   Markdown, Citation, SourceList, ResourceCard, Disclosure, CodeBlock, Avatar, FileUpload, ActionMenu, Button, AssistantAnswer, type AnswerBlock, type EntityRefProps,
+  type ApprovalState, type ApprovalDecision,
   type AssistantContextItem, type AssistantFeedback, type AssistantMessageStatus, type TreeNode, type UploadItem, type NavGroup,
 } from "../../src/index";
 
@@ -177,6 +178,44 @@ function AnswerFixture() {
   );
 }
 
+// Agents that act (2.4): a plan waiting at an approval, folded tool calls, a change and a destructive approval, all in
+// one answer. The answer sits in a 400 px column (the docked panel's width) and again at 800 px, for container queries.
+function AgentFixture() {
+  const [change, setChange] = useState<ApprovalState>("pending");
+  const [destroy, setDestroy] = useState<ApprovalState>("pending");
+  const [log, setLog] = useState<string[]>([]);
+  const decide = (set: (s: ApprovalState) => void, what: string) => (d: ApprovalDecision) => { set(d); setLog((l) => [...l, `${what}:${d}`]); };
+  const blocks = (narrow: boolean): AnswerBlock[] => [
+    { type: "summary", text: "checkout-api slowed down after v2.15.0. The deploy agent can roll it back.", status: "warning", statusLabel: "Degraded" },
+    { type: "metrics", items: [{ label: "p95", value: "840", unit: "ms" }, { label: "Target", value: "500", unit: "ms" }, { label: "Errors", value: "0.2 %" }, { label: "Deploys", value: "3" }] },
+    { type: "plan", agent: "Deploy agent", status: "awaiting", steps: [
+      { id: "1", title: "Read p95 latency for checkout-api", state: "done", duration: "1.2 s" },
+      { id: "2", title: "Find the deploy before the slowdown", state: "done", duration: "0.8 s", content: <p style={{ margin: 0 }}>run_8f3k2 deployed v2.15.0 at 13:38.</p> },
+      { id: "3", title: "Roll back checkout-api to v2.14.0", detail: "checkout-api · prod / region-a", risk: "change", state: "awaiting" },
+      { id: "4", title: "Confirm p95 returns under 300 ms" },
+    ] },
+    ...(narrow ? [] : [{ type: "tools", calls: [
+      { name: "metrics.query", title: "Read p95 latency for checkout-api", duration: "1.2 s", input: [{ label: "service", value: "checkout-api", mono: true }], output: "{ \"p95_ms\": 840 }" },
+      { name: "deploys.list", title: "List deploys of checkout-api", duration: "0.8 s" },
+      { name: "registry.delete", title: "Delete the v2.15.0 image", state: "failed", risk: "destructive", error: "Permission denied." },
+    ] } as AnswerBlock]),
+    ...(narrow ? [] : [
+      { type: "approval", title: "Roll back checkout-api to v2.14.0", requestedBy: "Deploy agent", reversible: true, undo: "redeploy v2.15.0", expires: "in 15 min",
+        facts: [{ label: "Service", value: "checkout-api", mono: true }], diff: "-image: v2.15.0\n+image: v2.14.0",
+        state: change, decidedBy: change === "pending" ? undefined : "Dev A at 14:05", onDecision: decide(setChange, "rollback") } as AnswerBlock,
+      { type: "approval", title: "Delete the v2.15.0 image", risk: "destructive", reversible: false,
+        state: destroy, decidedBy: destroy === "pending" ? undefined : "Dev A at 14:06", onDecision: decide(setDestroy, "delete") } as AnswerBlock,
+    ]),
+  ];
+  return (
+    <div style={{ display: "grid", gap: 24, padding: 16 }}>
+      <div data-testid="narrow" style={{ width: 400 }}><AssistantAnswer blocks={blocks(true)} /></div>
+      <div data-testid="wide" style={{ width: 800 }}><AssistantAnswer blocks={blocks(false)} /></div>
+      <span data-testid="log">{log.join(",") || "none"}</span>
+    </div>
+  );
+}
+
 export const assistantFixtures: Record<string, () => React.ReactElement> = {
-  "assistant-shell": AssistantShellFixture, "assistant-content": AssistantContentFixture, "assistant-answer": AnswerFixture,
+  "assistant-shell": AssistantShellFixture, "assistant-content": AssistantContentFixture, "assistant-answer": AnswerFixture, "assistant-agent": AgentFixture,
 };
