@@ -19,7 +19,7 @@ Rules that apply to every screen. The README has the short version; this file ha
 
 | Status | Meaning | Icon / shape | Label | Colour role | Visual weight |
 |---|---|---|---|---|---|
-| **Critical** | Failing, blocked, breaching a limit | Filled octagon with `!` | "Critical" / "Failed" | `status-critical` | Filled tint + bold label |
+| **Critical** | Failing, blocked, breaching a limit | Filled octagon with `!` | "Critical" / "Failed" | `status-critical` | Solid fill + bold label (the only solid pill) |
 | **Warning** | Degraded, at risk, retrying | Triangle with `!` | "Warning" / "Degraded" | `status-warning` | Filled tint |
 | **Healthy** | Operating normally | Circle with check | "Healthy" / "Passed" | `status-healthy` | **Outline only**, quiet |
 | **Unknown / No data** | No signal, stale, insufficient data | Dashed circle with `?` | "No data" / "Unknown" | `status-unknown` | Outline, dashed |
@@ -64,7 +64,7 @@ Every colour token is checked in both themes on every surface it can sit on (`su
 - **Categorical chart colours:** each adjacent pair is simulated for protanopia, deuteranopia and tritanopia. The worst-case CIEDE2000 ΔE between adjacent series must be **≥ 11** in light and in dark. The current set (`chart-1`…`chart-5`, then `chart-other`) has a worst case of 14.9 (light) and 16.2 (dark). A new colour is accepted only if it keeps every adjacent pair ≥ 11 and stays clear of the status hues.
 - Status is never encoded by colour alone, so a missed hue still leaves the icon and label.
 
-- **Perceived contrast (APCA):** WCAG 2's ratio overrates dark-on-light and underrates light-on-dark, so a palette can pass 4.8:1 everywhere and still have a weaker hierarchy in dark. Each text tier is also checked with APCA Lc (SAPC 0.0.98G, the WCAG 3 candidate) on every surface of every accent preset: `ink` ≥ 90, `ink-muted` ≥ 70 light / ≥ 62 dark, status text and `accent-ink` ≥ 60, `ink-disabled` ≥ 28 and at least 20 below muted; the `ink` to `ink-muted` gap stays ≤ 35, and `status-critical` is never the faintest status (DECISIONS #33).
+- **Perceived contrast (APCA):** WCAG 2's ratio overrates dark-on-light and underrates light-on-dark, so a palette can pass 4.8:1 everywhere and still have a weaker hierarchy in dark. Each text tier is also checked with APCA Lc (SAPC 0.0.98G, the WCAG 3 candidate) on every surface of every accent preset: `ink` 84–90 in dark (a ceiling too, so text never glares) and ≥ 90 in light, `ink-muted` ≥ 70 light / ≥ 62 dark, warning, healthy, unknown and `accent-ink` ≥ 60, `status-critical` ≥ 50 (vivid red can't be lighter without turning pink; it keeps ≥ 4.8:1), `ink-disabled` ≥ 28 and at least 20 below muted; the `ink` to `ink-muted` gap stays ≤ 35. Status text on its tint, ink on a status tint and `ink-inverse` on the solid critical pill reach 4.8:1 (DECISIONS #33).
 
 These checks are unit tests on `tokens.json`; a token change that fails them fails CI.
 
@@ -90,7 +90,7 @@ Text should read as calm: one clear thing to read first on every block, nothing 
 - **Colour tiers:** `ink` for what to read, `ink-muted` for context and labels of values, `ink-disabled` only for unavailable things and placeholders. Status colours are for status words, never for whole sentences. No other text colours.
 - **Size in CSS:** only `var(--text-<role>-size)`, `em`/`%` relative to a role, or `inherit`; weights only `var(--weight-…)`. The tokens lint enforces both.
 - **Case and wrapping:** sentence case everywhere, no uppercase labels. Headings use `text-wrap: balance`, lead sentences `pretty`. Keep running text under about 75 characters.
-- **Dark mode:** the same weights as light (per-theme weights were rejected, #33); the dark inks are tuned so the steps between tiers match light's, and saturated status hues are softened so they don't glow on dark surfaces.
+- **Dark mode:** the same weights as light (per-theme weights were rejected, #33); the dark ink is an off-white (Lc ≤ 90), never pure white, and the tiers below it keep light's steps. Status colours stay saturated: attention must be obvious in an operations tool. Glare is fixed in the text, not by dulling colour.
 
 ## Forms
 

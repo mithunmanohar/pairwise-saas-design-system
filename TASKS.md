@@ -9,7 +9,7 @@ that act) and 2.5.0 (typography and text colour) are ready to release. What each
 
 ## Done in 2.5.0
 - **Why:** text should read calmly, especially in dark mode. Measured with APCA, dark secondary text sank (Lc 53 vs 81
-  in light), critical red was the faintest status, 600 was used for nearly every label, 500 never loaded and sizes were
+  in light), near-white text glared on the dark page, 600 was used for nearly every label, 500 never loaded and sizes were
   off-scale (DECISIONS #33).
 - **Done:** dark inks and statuses re-tuned against the Radix benchmark; weights by role (400 / 500 / 600) and
   selection at 500, not 600; 500 shipped in every font preset; type roles and `--text-<role>-*` variables;

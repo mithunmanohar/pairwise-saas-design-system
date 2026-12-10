@@ -58,7 +58,7 @@
   --surface-overlay: #152025;
   --border: #243036;
   --border-strong: #6f7782;
-  --ink: #eceef0;
+  --ink: #dbe1e4;
   --ink-muted: #b4bcc6;
   --ink-disabled: #737a84;
   --ink-inverse: #141619;
@@ -76,12 +76,12 @@
   --nav-brand-ink-muted: #bbced9;
   --nav-brand-border: #1d3c4b;
   --scrim: rgba(0, 0, 0, 0.62);
-  --status-critical: #ffa293;
-  --status-critical-surface: #3a1d1a;
-  --status-warning: #f0bc6b;
-  --status-warning-surface: #33270f;
+  --status-critical: #ff8071;
+  --status-critical-surface: #551918;
+  --status-warning: #ffb846;
+  --status-warning-surface: #452a00;
   --status-healthy: #4fd1c1;
-  --status-healthy-surface: #0f2e2b;
+  --status-healthy-surface: #003732;
   --status-unknown: #b0b9c5;
   --status-unknown-surface: #222831;
   --status-info: #c3cad3;

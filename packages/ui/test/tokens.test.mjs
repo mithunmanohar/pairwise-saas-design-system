@@ -122,17 +122,29 @@ for (const th of themes) {
 
   // APCA (DECISIONS #33): the WCAG ratio above is the floor; these keep the hierarchy even in both themes and across presets.
   test(`text tiers keep their APCA levels on every surface and preset (${th})`, () => {
-    const floor = { ink: 90, "ink-muted": th === "dark" ? 62 : 70, "ink-disabled": 28, "accent-ink": 60,
-      "status-critical": 60, "status-warning": 60, "status-healthy": 60, "status-unknown": 60 };
+    // Dark ink has a ceiling as well as a floor: pure white on a near-black page glares (APCA's dark-mode guidance).
+    const [inkMin, inkMax] = th === "dark" ? [84, 90] : [90, 110];
+    // Status hues stay saturated so attention is obvious; vivid red can't be as light as amber, so its floor is lower.
+    const floor = { "ink-muted": th === "dark" ? 62 : 70, "ink-disabled": 28, "accent-ink": 60,
+      "status-critical": 50, "status-warning": 60, "status-healthy": 60, "status-unknown": 60 };
     for (const p of presets) for (const s of SURFACES) {
       const lc = (n) => apca(presetValue(t, p, n, th), presetValue(t, p, s, th));
+      assert.ok(lc("ink") >= inkMin && lc("ink") <= inkMax, `${p.id}: ink on ${s} (${th}) = Lc ${lc("ink").toFixed(1)}, want ${inkMin}–${inkMax}`);
       for (const [n, min] of Object.entries(floor)) assert.ok(lc(n) >= min, `${p.id}: ${n} on ${s} (${th}) = Lc ${lc(n).toFixed(1)}`);
       assert.ok(lc("ink-disabled") < lc("ink-muted") - 20, `${p.id}: disabled reads as disabled on ${s} (${th})`);
       assert.ok(lc("ink") - lc("ink-muted") <= 35, `${p.id}: ink to ink-muted gap on ${s} (${th}) = ${(lc("ink") - lc("ink-muted")).toFixed(1)}`);
-      // The colour that asks for action is never the faintest status.
-      const others = ["status-warning", "status-healthy", "status-unknown"].map(lc);
-      assert.ok(lc("status-critical") >= Math.min(...others) - 2, `${p.id}: critical is the faintest status on ${s} (${th})`);
     }
+  });
+
+  test(`status pills: text on its tint, and the solid critical pill, reach 4.8:1 (${th})`, () => {
+    for (const n of ["critical", "warning"]) {
+      const r = contrast(val(`status-${n}`, th), val(`status-${n}-surface`, th));
+      assert.ok(r >= 4.8, `status-${n} on its surface (${th}) = ${r.toFixed(2)}`);
+      const ink = contrast(val("ink", th), val(`status-${n}-surface`, th));
+      assert.ok(ink >= 4.8, `ink on status-${n}-surface (${th}) = ${ink.toFixed(2)}`);
+    }
+    const solid = contrast(val("ink-inverse", th), val("status-critical", th));
+    assert.ok(solid >= 4.8, `ink-inverse on status-critical (${th}) = ${solid.toFixed(2)}`);
   });
 
   test(`every accent preset meets the contrast floors: text 4.8:1, non-text 3:1 (${th})`, () => {
