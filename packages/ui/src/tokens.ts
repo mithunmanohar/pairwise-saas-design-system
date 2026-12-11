@@ -30,7 +30,7 @@ export const color = {
   },
   "border": {
     "light": "#dae3e8",
-    "dark": "#243036"
+    "dark": "#1e282e"
   },
   "border-strong": {
     "light": "#828a94",

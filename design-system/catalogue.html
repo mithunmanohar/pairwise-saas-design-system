@@ -390,7 +390,7 @@ body { margin: 0; }
 <div class="cat-readme"><p>Labelled facts about one object, such as a run's details in a drawer, a settings summary or a page header's fields. It renders a <code>&lt;dl&gt;</code>.</p>
 <p><strong>Consumer provides:</strong> <code>items</code> <code>[{label, value, mono?, copy?}]</code>. Optional <code>layout</code>, <code>columns</code> (grid only, default 2) and <code>loading</code> (skeleton values). <code>label</code> names the list.</p>
 <p><strong>Layouts:</strong></p>
-<ul><li><code>rows</code> (default): label left, value right, with a hairline between rows. For details.</li><li><code>grid</code>: the label above the value, in columns. For summaries.</li><li><code>inline</code>: a wrapping line. Used by <code>PageHeader</code>.</li></ul>
+<ul><li><code>rows</code> (default): label left, value right, one row per pair with no line between rows (spacing separates them). For details.</li><li><code>grid</code>: the label above the value, in columns. For summaries.</li><li><code>inline</code>: a wrapping line. Used by <code>PageHeader</code>.</li></ul>
 <ul><li>Values can be anything: text, a <code>StatusBadge</code>, an <code>InlineEdit</code>. Use <code>mono</code> only for identifiers.</li><li>A missing value shows "–", read as "None". Never leave a value blank.</li><li><code>copy</code> adds a copy button named after the label ("Copy run").</li><li>On phones, rows and grids stack into one column.</li></ul></div>
 <div class="cat-frame" data-card="KeyValueList" style="height:330px"></div>
 </section>

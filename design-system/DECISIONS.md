@@ -496,6 +496,15 @@ with fewer, calmer neutrals.
 - Sentence case for eyebrows and kind labels; `text-wrap: balance` on headings, `pretty` on leads; metric tiles are a
   column with the footer pinned, so rows align across a strip; mono titles are set at 0.92× with tighter tracking.
 
+**Learning from Linear** ([2026 refresh](https://linear.app/now/behind-the-latest-design-refresh),
+[2024 redesign](https://linear.app/now/how-we-redesigned-the-linear-ui)). Two of its principles are adopted here:
+"Don't compete for attention you haven't earned" (the side nav now sits on the page colour, one step below the
+panels, as Linear dimmed its sidebar) and "Structure should be felt not seen" (dividers removed from lists that are
+not data tables, and the dark `border` lowered from OKLCH L 0.30 to 0.27; tables keep their row lines). Already
+shared: themes generated in a perceptual colour space from a few inputs, three text tiers and quiet chrome. Deferred
+until a project asks: a contrast input for the presets (Linear gets high-contrast themes from it), a display face for
+headings (Inter Display) and less hue in the neutral surfaces.
+
 **Rejected.** Desaturated status colours in dark, and solid critical pills (both tried in review and reverted); per-theme weights (advice conflicts, and it would change line breaks between themes); pure white or
 near-black ink (glare); a second accent or coloured headings for hierarchy; uppercase small labels; fluid `clamp()`
 type (dense tools need fixed, predictable rows).

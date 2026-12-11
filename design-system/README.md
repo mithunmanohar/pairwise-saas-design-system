@@ -20,7 +20,7 @@ See also: [`GUIDELINES.md`](GUIDELINES.md) (status grammar, overload rules, char
 
 ## Colour
 
-- Neutrals carry the interface: `surface` (page), `surface-raised` (panels, nav, top bar), `surface-sunken` (table headers, inputs, logs, code), and `ink` / `ink-muted` for text. The surfaces carry a trace of the accent's hue.
+- Neutrals carry the interface: `surface` (page and side nav), `surface-raised` (panels, top bar), `surface-sunken` (table headers, inputs, logs, code), and `ink` / `ink-muted` for text. The surfaces carry a trace of the accent's hue.
 - **The accent is for interaction and place, never for status.** `accent` fills the primary button, checked checkboxes, switches and radios, the selected tab's underline, the selected calendar day and progress; `on-accent` is the text on it. `accent-ink` colours links, the selected nav item and the assistant launcher; `accent-surface` is the soft tint behind the selected nav item and tree row, the launcher, a date range and a drop target. Use it for nothing else: not for headings, icons, kinds or decoration.
 - **Accent presets.** One attribute on `<html>` sets the accent, the tinted surfaces and the branded nav together: `data-accent="ocean"` (default, a deep blue-cyan), `steel` (muted slate blue), `aubergine` (deep violet), `plum` (red-violet) or `graphite` (no hue: the ink-only look before 2.3). Each preset is generated from one OKLCH hue and chroma (`packages/ui/scripts/accent-presets.mjs`) and tested like every other token.
 - **Branded side nav (opt-in).** `data-nav="brand"` on `<html>` sets the side nav in a deep shade of the accent (`nav-brand` tokens), with light text; it is a calm dark tint in dark mode. The top bar and the content stay neutral.

@@ -304,7 +304,7 @@ lays out by the width it is given (CSS container queries):
 ## Visual philosophy
 
 - **Density:** compact by default on working surfaces (32 px rows), comfortable on overview and reporting pages (40 px rows). Users can toggle it. Both use the same tokens; only the spacing set changes.
-- **Tone:** calm, precise, engineering-grade. No decorative illustration, gradients or glass. Hairline borders separate surfaces; shadow is only for things that float (menus, drawers, toasts).
+- **Tone:** calm, precise, engineering-grade. No decorative illustration, gradients or glass. Hairline borders separate surfaces, and dividers are felt, not seen: data tables keep row lines, other lists (key-value rows, attention lists, plan steps, panel footers) are separated by space alone. The side nav sits on the page colour, below the panels, so the content leads; shadow is only for things that float (menus, drawers, toasts).
 - **Theme parity.** Light and dark are both designed and contrast-tested; the default follows the OS.
 - **Colour budget:** neutrals, tinted with a trace of the accent, carry about 90 % of the pixels. The accent marks what
   you can act on and where you are (the primary button, links, checked controls, the selected tab and nav item, focus).
