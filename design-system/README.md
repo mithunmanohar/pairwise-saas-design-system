@@ -24,7 +24,7 @@ See also: [`GUIDELINES.md`](GUIDELINES.md) (status grammar, overload rules, char
 - **The accent is for interaction and place, never for status.** `accent` fills the primary button, checked checkboxes, switches and radios, the selected tab's underline, the selected calendar day and progress; `on-accent` is the text on it. `accent-ink` colours links, the selected nav item and the assistant launcher; `accent-surface` is the soft tint behind the selected nav item and tree row, the launcher, a date range and a drop target. Use it for nothing else: not for headings, icons, kinds or decoration.
 - **Accent presets.** One attribute on `<html>` sets the accent, the tinted surfaces and the branded nav together: `data-accent="ocean"` (default, a deep blue-cyan), `steel` (muted slate blue), `aubergine` (deep violet), `plum` (red-violet) or `graphite` (no hue: the ink-only look before 2.3). Each preset is generated from one OKLCH hue and chroma (`packages/ui/scripts/accent-presets.mjs`) and tested like every other token.
 - **Branded side nav (opt-in).** `data-nav="brand"` on `<html>` sets the side nav in a deep shade of the accent (`nav-brand` tokens), with light text; it is a calm dark tint in dark mode. The top bar and the content stay neutral.
-- **The one colour that asks for action is `status-critical`: needs action now.** Use it for critical badges (the only solid pill, with `ink-inverse` text), critical row tint (`status-critical-surface`), threshold lines and bad trends past threshold. Nothing decorative is ever red.
+- **The one colour that asks for action is `status-critical`: needs action now.** Use it for critical badges, critical row tint (`status-critical-surface`), threshold lines and bad trends past threshold. Nothing decorative is ever red.
 - `status-warning` is for degraded and at risk. Healthy, running and no data are icon + text with no box, because healthy is quiet; only critical and warning sit on a tint. Table rows are never tinted. `status-unknown` (dashed) is for no or stale data and is never shown as healthy. `status-info` is neutral grey: running or queued work needs no attention.
 - Status is always **icon + label + colour**. Shapes: octagon `!`, triangle `!`, check circle, dashed `?`, open ring.
 - Severity is separate from status: `SeverityMark` bar count (4 = most severe … 1 = least).
@@ -33,7 +33,7 @@ See also: [`GUIDELINES.md`](GUIDELINES.md) (status grammar, overload rules, char
 - Chart marks: 2 px lines with round joins, bars ≤ 24 px with a 4 px rounded end and 2 px gaps, and 8 px end dots with a 2 px surface ring. Labels and values use text colours, never the series colour. Every chart offers a table view.
 - Primary action = `accent` fill with `on-accent` text (one per view). Links are `accent-ink` with an underline.
 - Focus: a 2 px solid `focus-ring` (the accent's text colour), offset 2 px, on every interactive element.
-- Contrast is checked: text ≥ 4.8:1 and control borders (`border-strong`) ≥ 3:1 on every surface, in light and dark; text tiers also keep APCA levels (dark ink Lc 84–90, never pure white; muted ≥ 70 light / 62 dark; status and accent text ≥ 60, vivid critical ≥ 50) so dark mode keeps the same hierarchy as light.
+- Contrast is checked: text ≥ 4.8:1 and control borders (`border-strong`) ≥ 3:1 on every surface, in light and dark; text tiers also keep APCA levels (dark ink Lc 84–90, never pure white; muted ≥ 70 light / 62 dark; status and accent text ≥ 60, saturated critical ≥ 48) so dark mode keeps the same hierarchy as light.
 
 ## Type
 

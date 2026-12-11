@@ -19,7 +19,7 @@ Rules that apply to every screen. The README has the short version; this file ha
 
 | Status | Meaning | Icon / shape | Label | Colour role | Visual weight |
 |---|---|---|---|---|---|
-| **Critical** | Failing, blocked, breaching a limit | Filled octagon with `!` | "Critical" / "Failed" | `status-critical` | Solid fill + bold label (the only solid pill) |
+| **Critical** | Failing, blocked, breaching a limit | Filled octagon with `!` | "Critical" / "Failed" | `status-critical` | Filled tint + bold label |
 | **Warning** | Degraded, at risk, retrying | Triangle with `!` | "Warning" / "Degraded" | `status-warning` | Filled tint |
 | **Healthy** | Operating normally | Circle with check | "Healthy" / "Passed" | `status-healthy` | **Outline only**, quiet |
 | **Unknown / No data** | No signal, stale, insufficient data | Dashed circle with `?` | "No data" / "Unknown" | `status-unknown` | Outline, dashed |
@@ -64,7 +64,7 @@ Every colour token is checked in both themes on every surface it can sit on (`su
 - **Categorical chart colours:** each adjacent pair is simulated for protanopia, deuteranopia and tritanopia. The worst-case CIEDE2000 ΔE between adjacent series must be **≥ 11** in light and in dark. The current set (`chart-1`…`chart-5`, then `chart-other`) has a worst case of 14.9 (light) and 16.2 (dark). A new colour is accepted only if it keeps every adjacent pair ≥ 11 and stays clear of the status hues.
 - Status is never encoded by colour alone, so a missed hue still leaves the icon and label.
 
-- **Perceived contrast (APCA):** WCAG 2's ratio overrates dark-on-light and underrates light-on-dark, so a palette can pass 4.8:1 everywhere and still have a weaker hierarchy in dark. Each text tier is also checked with APCA Lc (SAPC 0.0.98G, the WCAG 3 candidate) on every surface of every accent preset: `ink` 84–90 in dark (a ceiling too, so text never glares) and ≥ 90 in light, `ink-muted` ≥ 70 light / ≥ 62 dark, warning, healthy, unknown and `accent-ink` ≥ 60, `status-critical` ≥ 50 (vivid red can't be lighter without turning pink; it keeps ≥ 4.8:1), `ink-disabled` ≥ 28 and at least 20 below muted; the `ink` to `ink-muted` gap stays ≤ 35. Status text on its tint, ink on a status tint and `ink-inverse` on the solid critical pill reach 4.8:1 (DECISIONS #33).
+- **Perceived contrast (APCA):** WCAG 2's ratio overrates dark-on-light and underrates light-on-dark, so a palette can pass 4.8:1 everywhere and still have a weaker hierarchy in dark. Each text tier is also checked with APCA Lc (SAPC 0.0.98G, the WCAG 3 candidate) on every surface of every accent preset: `ink` 84–90 in dark (a ceiling too, so text never glares) and ≥ 90 in light, `ink-muted` ≥ 70 light / ≥ 62 dark, warning, healthy and `accent-ink` ≥ 60, `status-critical` ≥ 48 and `status-unknown` ≥ 52 (saturated red and grey can't be lighter without losing their hue; both keep ≥ 4.8:1), `ink-disabled` ≥ 28 and at least 20 below muted; the `ink` to `ink-muted` gap stays ≤ 35. Status text and ink on a status tint reach 4.8:1 (DECISIONS #33).
 
 These checks are unit tests on `tokens.json`; a token change that fails them fails CI.
 

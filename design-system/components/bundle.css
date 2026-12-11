@@ -166,8 +166,7 @@ kbd.pw-kbd { font-size: var(--text-micro-size); padding: 0 5px; border: 1px soli
 .pw-badge--unknown { color: var(--ink-muted); } .pw-badge--unknown .pw-icon { color: var(--status-unknown); }
 .pw-badge--info { color: var(--ink); } .pw-badge--info .pw-icon { color: var(--status-info); }
 .pw-badge.is-filled { padding: 0 8px 0 6px; border-radius: var(--radius-sm); }
-/* Critical is the one solid pill: the fill is what makes it obvious at a glance. The octagon's "!" is cut from the fill. */
-.pw-badge--critical.is-filled { background: var(--status-critical); color: var(--ink-inverse); --surface-raised: var(--status-critical); }
+.pw-badge--critical.is-filled { background: var(--status-critical-surface); }
 .pw-badge--warning.is-filled { background: var(--status-warning-surface); }
 .pw-sdot { display: inline-flex; vertical-align: -2px; }
 .pw-sdot.pw-badge--healthy { color: var(--status-healthy); } .pw-sdot.pw-badge--unknown { color: var(--status-unknown); } .pw-sdot.pw-badge--info { color: var(--status-info); }
@@ -270,7 +269,7 @@ kbd.pw-kbd { font-size: var(--text-micro-size); padding: 0 5px; border: 1px soli
 .pw-tab:disabled { color: var(--ink-disabled); cursor: not-allowed; }
 .pw-tabs--sm .pw-tab { height: 32px; font-size: var(--text-small-size); }
 .pw-tab__count { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--surface-sunken); font-size: var(--text-caption-size); line-height: 18px; font-weight: var(--weight-medium); color: var(--ink-muted); text-align: center; font-variant-numeric: tabular-nums; }
-.pw-tab__count.pw-tone--critical { background: var(--status-critical); color: var(--ink-inverse); }
+.pw-tab__count.pw-tone--critical { background: var(--status-critical-surface); color: var(--status-critical); }
 .pw-pagehead { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-6) var(--space-8) 0; background: var(--surface-raised); border-bottom: 1px solid var(--border); }
 .pw-pagehead__nav { display: flex; align-items: center; gap: var(--space-3); min-height: 20px; }
 .pw-pagehead__row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-6); padding-bottom: var(--space-5); }
@@ -499,7 +498,7 @@ kbd.pw-kbd { font-size: var(--text-micro-size); padding: 0 5px; border: 1px soli
 .pw-rail.is-collapsed .pw-rail__group ul { padding: 0 10px; }
 .pw-rail__l { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .pw-rail__badge { font-size: var(--text-caption-size); font-weight: var(--weight-semibold); line-height: 18px; min-width: 20px; padding: 0 6px; text-align: center; border-radius: 9px; color: var(--ink-muted); background: var(--surface-sunken); font-variant-numeric: tabular-nums; }
-.pw-rail__badge.is-critical { color: var(--ink-inverse); background: var(--status-critical); }
+.pw-rail__badge.is-critical { color: var(--status-critical); background: var(--status-critical-surface); }
 .pw-rail__badge.is-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; min-width: 0; padding: 0; border-radius: 50%; background: var(--status-critical); }
 .pw-rail__foot { padding: var(--space-3); border-top: 1px solid var(--border); }
 .pw-rail.is-collapsed .pw-rail__foot { display: flex; justify-content: center; }

@@ -10,9 +10,7 @@ change on every screen, with no prop renamed or removed: 2.4 code builds unchang
 
 - **Dark text re-tuned with APCA:** `ink` is an off-white (Lc 87, was 95) so text no longer glares on the dark page;
   `ink-muted` and `ink-disabled` keep light's steps below it. Light values are unchanged.
-- **Vivid status, obvious attention:** dark `status-critical` and `status-warning` stay saturated and their tints are
-  richer. **Critical badges, and critical counts on nav items and tabs, are now solid** (`status-critical` fill,
-  `ink-inverse` text): the one solid pill in the system.
+- Status colours and pills are unchanged from 2.4.
 - **Weights by role:** 400 read, 500 act or label, 600 structure. Buttons, field labels, table headers, badges, metric
   labels and selected tabs, nav items, rows and options move from 600 to 500; selection steps only to 500, not 600.
 - **Medium now ships:** every font preset loads 400, 500 and 600 (500 previously fell back to 400).

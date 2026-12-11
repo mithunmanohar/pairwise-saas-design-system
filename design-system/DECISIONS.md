@@ -478,21 +478,15 @@ with fewer, calmer neutrals.
 
 **Decisions.**
 - Measure text with APCA as well as WCAG 2, and test it: ink Lc 84–90 in dark (a ceiling as well as a floor: near-white
-  on a near-black page glares) and ≥ 90 in light; ink-muted ≥ 70 light, ≥ 62 dark; warning, healthy, unknown and
-  accent text ≥ 60; critical ≥ 50; disabled ≥ 28 and ≥ 20 below muted. Dark targets follow the best benchmark
-  (Radix), not the light values: raising muted text to Lc 76 in dark collapsed the hierarchy.
-- **Glare comes from the text, not from colour.** The ink is dimmed; the status colours stay saturated. Pairwise is
-  an operations tool: what needs attention now must be obvious from across the room. A first pass also desaturated
-  the status hues (critical #ffa293, a pastel at Lc 64) and was reverted after review: it made the product dull and
-  critical stopped looking urgent. Vivid red can't be as light as amber without turning pink, so its APCA floor is
-  lower (50); its WCAG ratio is still 6.8:1 and the solid pill carries it.
-- **Critical is the one solid pill.** Critical badges, the critical count on a nav item and a tab are filled with
-  `status-critical` and `ink-inverse` text (≥ 4.8:1, tested). Warning keeps a tint; healthy stays quiet. The status
-  tints are richer so warning pills and critical banners read as colour, not brown.
+  on a near-black page glares) and ≥ 90 in light; ink-muted ≥ 70 light, ≥ 62 dark; warning, healthy and accent text
+  ≥ 60; disabled ≥ 28 and ≥ 20 below muted. Saturated red and grey can't be as light as amber, so critical (≥ 48) and
+  unknown (≥ 52) have lower APCA floors set at their 2.4 values; both stay above 4.8:1. Dark targets follow the best
+  benchmark (Radix), not the light values: raising muted text to Lc 76 in dark collapsed the hierarchy.
+- **Glare comes from the text, not from colour.** The ink is dimmed; status colours and their pills are exactly as in
+  2.4. Two other approaches were tried in review and reverted: desaturated status hues (dull, and critical stopped
+  looking urgent), then solid critical pills with richer tints (too heavy; the soft tinted pills read better).
 - Dark values: `ink` #eceef0 → #dbe1e4 (Lc 95 → 87, a faint cool tint), `ink-muted` #a0a7b1 → #b4bcc6 (53 → 65),
-  `ink-disabled` #5b626b → #737a84 (20 → 31), `status-critical` #ff7a6b → #ff8071 (as vivid, a step lighter),
-  `status-warning` #f7b955 → #ffb846, `status-unknown` #a3acb8 → #b0b9c5; tints `status-critical-surface` #3a1d1a →
-  #551918, `status-warning-surface` #33270f → #452a00, `status-healthy-surface` #0f2e2b → #003732. Light values are
+  `ink-disabled` #5b626b → #737a84 (20 → 31). Status colours and tints are unchanged from 2.4, and light values are
   unchanged; every WCAG and ΔE test still passes.
 - Three weights with one role each (400 read, 500 act or label, 600 structure). Selection is colour and an indicator, plus at most a 400→500 step.
   Every font preset ships 400, 500 and 600 (from the fontsource packages already installed; no new dependency).
@@ -502,7 +496,7 @@ with fewer, calmer neutrals.
 - Sentence case for eyebrows and kind labels; `text-wrap: balance` on headings, `pretty` on leads; metric tiles are a
   column with the footer pinned, so rows align across a strip; mono titles are set at 0.92× with tighter tracking.
 
-**Rejected.** Desaturated status colours in dark (tried, reverted: dull, and critical lost its urgency); per-theme weights (advice conflicts, and it would change line breaks between themes); pure white or
+**Rejected.** Desaturated status colours in dark, and solid critical pills (both tried in review and reverted); per-theme weights (advice conflicts, and it would change line breaks between themes); pure white or
 near-black ink (glare); a second accent or coloured headings for hierarchy; uppercase small labels; fluid `clamp()`
 type (dense tools need fixed, predictable rows).
 
