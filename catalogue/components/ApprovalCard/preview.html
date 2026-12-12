@@ -1,0 +1,35 @@
+<!-- @dsCard group="Assistant" height=900 -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ApprovalCard</title>
+<style>
+.pv{padding:16px;display:grid;gap:14px;align-content:start;color:var(--ink)}
+.pv-row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.pv-cell{display:grid;gap:6px;justify-items:stretch;min-width:0}
+.pv-lab{font:11px/16px var(--font-mono);color:var(--ink-muted)}
+</style></head>
+<body><div id="root" class="pv"></div>
+<script>
+var C = window.Pairwise, h = React.createElement, F = React.Fragment, useState = React.useState;
+function cell(label, el, w){ return h('div',{className:'pv-cell',style:w?{width:w}:undefined}, h('span',{className:'pv-lab'}, label), el); }
+function row(){ return h('div',{className:'pv-row'}, Array.prototype.slice.call(arguments)); }
+var noop = function(){};
+var DIFF = '@@ checkout-api @@\n-image: checkout-api:v2.15.0\n+image: checkout-api:v2.14.0\n replicas: 6';
+function Live(props){
+  var s = useState('pending'), st = s[0], set = s[1];
+  return h(C.ApprovalCard, Object.assign({}, props, { state: st, decidedBy: st === 'pending' ? undefined : 'Dev A at 14:05', onDecision: set }));
+}
+function Demo(){
+  return h(F,null,
+    row(
+      cell('Changes resources (try it)', h(Live,{title:'Roll back checkout-api to v2.14.0', requestedBy:'Deploy agent', expires:'in 15 min', reversible:true, undo:'redeploy v2.15.0',
+        facts:[{label:'Service',value:'checkout-api',mono:true},{label:'Environment',value:'prod / region-a'},{label:'Replicas',value:'6'}], diff:DIFF},
+        h('p',null,'p95 latency rose from 310 ms to 840 ms after v2.15.0 was deployed at 13:38.')), 440),
+      cell('Destructive: approve asks again', h(Live,{title:'Delete the v2.15.0 image', risk:'destructive', requestedBy:'Deploy agent', reversible:false,
+        facts:[{label:'Image',value:'checkout-api:v2.15.0',mono:true},{label:'Repository',value:'sample-repo',mono:true}]}), 440)),
+    row(
+      cell('Decided', h(C.ApprovalCard,{title:'Scale ranker-model to 4 replicas', state:'approved', decidedBy:'Dev B at 13:52', requestedBy:'Cost agent'}), 440),
+      cell("Can't approve, narrow (320 px)", h(C.ApprovalCard,{title:'Raise the nightly budget to $400', requestedBy:'Cost agent', disabledReason:'Only owners of AI transformation can approve.'}), 320)));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body></html>
