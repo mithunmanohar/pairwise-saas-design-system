@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mithunmanohar/pairwise-saas-design-system/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mithunmanohar/pairwise-saas-design-system/actions/workflows/ci.yml?query=branch%3Amain)
 
-**One set of design tokens and 74 accessible React components. Every app built on it looks and behaves the same, whether a person or an AI agent wrote the screen, and AI features inside those apps (a contextual assistant with grounded answers) look and behave like the rest of the app.**
+**One set of design tokens and 77 accessible React components. Every app built on it looks and behaves the same, whether a person or an AI agent wrote the screen, and AI features inside those apps (a contextual assistant with grounded answers) look and behave like the rest of the app.**
 
 **[Live demo](https://mithunmanohar.github.io/pairwise-saas-design-system/demo/)** · **[Component catalogue](https://mithunmanohar.github.io/pairwise-saas-design-system/catalogue/)** · [Site](https://mithunmanohar.github.io/pairwise-saas-design-system/)
 
@@ -172,11 +172,9 @@ const a = useAssistant();
 useAssistantContext([{ id: "page", kind: "page", label: "Services", removable: false }, { id: "own", kind: "ownership", label: "AI transformation", entity: "initiative" }]);
 ```
 
-**What's next, and what isn't built yet.**
-- **Priority 2:** agents that act. An execution timeline, tool-call cards, a plan with risk mapped to the existing status colours, approve / reject on the existing confirm dialog, and before / after.
-- **Priority 3:** long-running agent tasks, handoffs between agents, and notifications when input is needed.
+**Agents that act (2.4).** Before an agent changes anything, it shows a plan (`AgentPlan`). Each step has a state and a risk: read-only steps are quiet, changes get a warning badge and destructive steps a critical one. Its tool calls are folded rows (`ToolCall`) with arguments and output, never raw reasoning. Nothing changes until a person approves an `ApprovalCard`, which shows the diff, whether the change can be undone, who asks and when the request lapses. Destructive approvals ask again in the critical dialog. Answers lay out by their own width (container queries), so the same answer reads well in the 400 px panel and on a page. In the demo, open INC-2041, ask the assistant, then choose "Plan the rollback". [DECISIONS #32](design-system/DECISIONS.md#32--pairwise-for-agents-benchmark-proposal-and-the-first-slice-24) compares this with Carbon for AI, Polaris, the AG-UI protocol and human-oversight rules, and maps AG-UI events to props.
 
-Both are recorded as candidates in [DECISIONS #29](design-system/DECISIONS.md), not built ahead of a project that needs them.
+**What isn't built yet:** before / after and result summaries; long-running agent tasks, handoffs between agents and notifications when input is needed (DECISIONS #29.5); a JSON wire format for answers; container queries across the rest of the system (DECISIONS #32.6). None of these is built ahead of a project that needs it.
 
 <details><summary>Investigating an incident, the light theme, and a phone</summary>
 
@@ -230,7 +228,7 @@ The side nav collapses to icons below 1360 px and moves behind a menu below 1024
 
 ## Every component, one visual language
 
-74 components, each with a live card, usage rules and typed props. Browse them all: clone the repo and open [`design-system/catalogue.html`](design-system/catalogue.html), which works straight from disk, with a light/dark and density switcher.
+77 components, each with a live card, usage rules and typed props. Browse them all: clone the repo and open [`design-system/catalogue.html`](design-system/catalogue.html), which works straight from disk, with a light/dark and density switcher.
 
 <table>
 <tr><td width="50%"><b>Buttons</b><br><img src="docs/images/components/Button.png" alt="Button variants and states"></td><td width="50%"><b>Status: icon + label + colour</b><br><img src="docs/images/components/StatusBadge.png" alt="Status badges and trends"></td></tr>
@@ -247,6 +245,7 @@ The side nav collapses to icons below 1360 px and moves behind a menu below 1024
 <tr><td><b>Run history</b><br><img src="docs/images/components/RunStrip.png" alt="Run strip"></td><td><b>One icon set, drawn for the system</b><br><img src="docs/images/components/Icon.png" alt="Icons"></td></tr>
 <tr><td><b>Structured answers: conclusion, rows, figures, next step</b><br><img src="docs/images/components/AssistantAnswer.png" alt="An answer drawn from typed blocks: a summary with its status, rows worst first, a metric strip, a tinted next step"></td><td><b>Assistant messages: sources, feedback, states</b><br><img src="docs/images/components/AssistantMessage.png" alt="Assistant messages: an answer with citations and a resource card, streaming, stopped and failed"></td></tr>
 <tr><td><b>Prompt composer: suggestions, attachments, @ and /</b><br><img src="docs/images/components/PromptComposer.png" alt="Prompt composer states"></td><td><b>Figures as a strip, not sentences</b><br><img src="docs/images/components/MetricStrip.png" alt="Metric strip with four figures and trends"></td></tr>
+<tr><td><b>Agent plans: state and risk for every step</b><br><img src="docs/images/components/AgentPlan.png" alt="Agent plans: proposed, waiting at an approval, and failed in a narrow container"></td><td><b>Approval before any change</b><br><img src="docs/images/components/ApprovalCard.png" alt="Approval cards: a change with its diff, a destructive action, a decided approval and one the person can't approve"></td></tr>
 </table>
 
 ---
@@ -331,6 +330,7 @@ This repository was itself built with AI coding agents (Claude Code), under the 
   label, never a colour, gradient or sparkle.
 - Render answers as `AssistantAnswer` blocks: a summary first, `items` for things to look at, `metrics` for numbers,
   one `next` step. Not paragraphs. Pages declare what the assistant can see with `useAssistantContext`.
+- Agents that change things show a `plan` and wait for an `approval` block before acting; tool calls go in `tools`.
 - Missing a component? Use the closest one and leave a `TODO(pairwise):` instead of building a new one.
 ```
 

@@ -187,7 +187,8 @@ product with its own look.
    - Pages declare their items with `useAssistantContext`.
 5. **Say what it may do.** The access item is always sent and can't be removed ("Read only").
    - Read-only steps, proposed changes and real changes are told apart in words.
-   - A real change uses the existing danger confirm `Modal`. Approvals and execution are Priority 2.
+   - A real change waits for an `ApprovalCard` (see "Agents that act"). A destructive one also asks again in the
+     danger confirm `Modal`.
 6. **Grounded answers.**
    - Cite claims with `Citation` ("[1]" in `Markdown` with `sources`) and list the sources under the answer.
    - Show referenced resources as `ResourceCard`.
@@ -222,6 +223,48 @@ product with its own look.
     "About" (when, which model, which context and tools).
 11. **The app owns the model.** The components take messages and state as props and never call a model.
     `AssistantProvider`'s `onAsk` hands the prompt and context to your code.
+
+## Agents that act
+
+When an assistant or agent does more than answer: it plans, calls tools and changes things (DECISIONS #32).
+
+1. **Plan before acting.** Show the steps as an `AgentPlan` before anything runs. A proposed plan says "Proposed.
+   Nothing has run yet." Titles are verb + object; the target goes in the detail line.
+2. **Every step declares its risk, and the risk is drawn with the status grammar:**
+
+   | Risk | Means | Drawn as |
+   |---|---|---|
+   | `read` | reads data, changes nothing | quiet words ("Read only"), no badge |
+   | `change` | creates or changes a resource | warning badge "Changes resources" |
+   | `destructive` | deletes, or can't be undone | critical badge "Destructive" |
+
+   The plan's header sums them up ("2 of 5 steps change resources") and shows the worst.
+3. **Nothing changes without an approval.** The first step that changes anything waits (`state: 'awaiting'`) behind
+   an `ApprovalCard`:
+   - what will happen, what it touches (`facts`), the change itself (`diff`);
+   - whether it can be undone, in words;
+   - who asks, and when the request lapses.
+
+   Destructive approvals ask again in the critical `Modal`. If the person can't approve, say why (`disabledReason`)
+   instead of showing buttons that will fail. The app records who decided; the card shows it.
+4. **Show tool calls as evidence, not reasoning.** Each call is a folded `ToolCall`: what it was for in words, the
+   tool in mono, its arguments and output. Mask secrets before passing them.
+5. **States are glyph + word.**
+   - Queued: a clock. Running: a spinner, still under reduced motion. Needs approval: a pause glyph, in bold.
+   - Done: a check, quiet. Failed: an octagon, in critical. Skipped and cancelled: muted.
+   - A running plan shows "2 of 5" as determinate progress. Nothing shimmers or pulses.
+6. **The order in an answer:** `summary`, `plan`, the `approval` that is waiting, then `tools` as evidence.
+7. **The app runs the agent.** The components take state as props and report decisions through callbacks. DECISIONS
+   #32.5 maps agent protocol events (AG-UI and similar) to props.
+
+## Containers, not only the window
+
+A part that appears in more than one width, like an answer in the 400 px panel, in the expanded panel and on a page,
+lays out by the width it is given (CSS container queries):
+- `.pw-answer`, `.pw-plan` and `.pw-approval` are size containers;
+- inside them, a four-figure `MetricStrip` becomes two by two under 440 px, `KeyValueList` rows stack under 280 px,
+  and plan rows and approval buttons re-flow;
+- page layout (the shell, page header, tabs) still follows the window: phone layout at 640 px and below.
 
 ## Principles
 

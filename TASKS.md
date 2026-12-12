@@ -4,8 +4,27 @@ Goal: a **workable, minimal** design system that apps share, so every app looks 
 and nobody builds their own components. Build only what a project needs. A component goes into the package once a
 second project needs it; until then it can live in the project.
 
-Status: `@pairwise/ui` 2.2.0 (the assistant) is released (tag `ui-v2.2.0`); 2.3.0 (accent colour) is ready to
-release. What each version contains: [`packages/ui/CHANGELOG.md`](packages/ui/CHANGELOG.md).
+Status: `@pairwise/ui` 2.2.0 (the assistant) is released (tag `ui-v2.2.0`); 2.3.0 (accent colour) and 2.4.0 (agents
+that act) are ready to release. What each version contains: [`packages/ui/CHANGELOG.md`](packages/ui/CHANGELOG.md).
+
+## Done in 2.4.0
+- **Why:** to adopt Pairwise for an agent-first SaaS product, compared against current enterprise systems and agent
+  protocols (Carbon for AI, Polaris, Atlassian, AG-UI, human-oversight rules). Agents must show a plan, their tool
+  calls and an approval before changing anything; answers must fit the 400 px panel and a page.
+- **Decision:** [DECISIONS #32](design-system/DECISIONS.md#32--pairwise-for-agents-benchmark-proposal-and-the-first-slice-24):
+  the benchmark, what stays, the gap analysis, the AG-UI event mapping and the decisions at the gate.
+- **Components:** `AgentPlan`, `ToolCall`, `ApprovalCard`; answer blocks `plan`, `tools`, `approval`.
+- **Responsive:** container queries inside answers and agent parts.
+- **The demo:** "Plan the rollback" → a plan waiting at an approval → approve → completed.
+- **Tests:** keyboard, focus and alert-dialog tests for the agent parts, a container-query test, the demo flow, and axe
+  on all of it in both themes.
+
+## Next, decided at the gate (DECISIONS #32.6)
+- A data-only wire format and JSON Schema for answer blocks (`@pairwise/ui/answer-schema`), so structured output and
+  MCP Apps plug in directly. Recommended for 2.5.
+- `components.json` and `llms.txt` on the Pages site, generated with the catalogue. An MCP server only when a team asks.
+- Container queries across `Panel`, `Metric`, `KeyValueList`, the `DataTable` toolbar and `PageHeader` (a visible
+  change on pages, with screenshots). Recommended for 2.5.
 
 ## Done in 2.3.0
 - **Why:** teams said the look was too dull, especially in light mode: on most demo screens under 1 % of the pixels
@@ -92,8 +111,7 @@ release. What each version contains: [`packages/ui/CHANGELOG.md`](packages/ui/CH
 - DataTable virtualisation, column resizing and pinning beyond the first column.
 - Agentic-coding components (DiffView, LogStream, …). `CodeBlock diff` (2.2, proposed) covers diff previews.
 - The assistant's Priority 2 and 3 (DECISIONS #29.5; candidates, not commitments):
-  - Priority 2: agent status and timeline, tool-call cards, plan with risk, approval card, before and after, result
-    summary.
+  - Priority 2: before and after, result summary (the plan, tool calls and approval shipped in 2.4).
   - Priority 3: agent tasks, pause / resume / cancel / retry, input-needed notifications, multi-agent handoff,
     generated forms, share and save.
 - A charting or table library (DECISIONS #10, #11).

@@ -1049,7 +1049,7 @@ a.pw-cite:hover { color: var(--ink); border-color: var(--border-strong); backgro
 .pw-attn__top > .pw-ref + .pw-attn__act { margin-left: auto; }
 .pw-attn__title { min-width: 0; overflow-wrap: anywhere; }
 .pw-mstrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); margin: 0; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
-.pw-mstrip__item { display: grid; gap: 2px; align-content: start; min-width: 0; padding: var(--space-2) var(--space-3); box-shadow: -1px 0 0 var(--border); }
+.pw-mstrip__item { display: grid; gap: 2px; align-content: start; min-width: 0; padding: var(--space-2) var(--space-3); box-shadow: -1px 0 0 var(--border), 0 -1px 0 var(--border); }
 .pw-mstrip dd { margin: 0; }
 .pw-mstrip__v { font-size: 18px; line-height: 24px; font-weight: 600; }
 .pw-mstrip__d { font-size: 12px; min-width: 0; }
@@ -1060,3 +1060,80 @@ a.pw-cite:hover { color: var(--ink); border-color: var(--border-strong); backgro
 .pw-next__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .pw-steps { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
 
+
+/* ---------- Container queries (2.4) ---------- */
+/* Answers and agent cards lay themselves out by the width they are given, not the window's: the same answer reads well
+   in the 400 px panel, the expanded panel and a page. Containers are only these parts, so nothing else changes. */
+.pw-answer, .pw-plan, .pw-approval { container-type: inline-size; }
+@container (max-width: 440px) {
+  .pw-mstrip:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 280px) {
+  .pw-kv--rows .pw-kv__item { grid-template-columns: minmax(0, 1fr); gap: 2px; align-items: start; }
+  .pw-kv--grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Agents that act (2.4) ---------- */
+/* Panels: a border, no shadow, neutral surfaces. Risk and state use the status grammar; read-only stays quiet. */
+.pw-risk { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.pw-astate { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; }
+.pw-astate.is-muted { color: var(--ink-muted); }
+.pw-astate.is-info { color: var(--status-info); }
+.pw-astate.is-healthy .pw-icon { color: var(--status-healthy); }
+.pw-astate.is-critical { color: var(--status-critical); }
+.pw-astate.is-strong > span:not(.pw-spin):not(.pw-sr) { font-weight: 600; }
+.pw-astate .pw-spin { margin: 1px; }
+.pw-astate > span:not(.pw-spin) { color: var(--ink); }
+.pw-astate.is-critical > span:not(.pw-spin) { color: var(--status-critical); }
+/* AgentPlan */
+.pw-plan { display: grid; gap: var(--space-3); min-width: 0; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-raised); }
+.pw-plan__h { display: grid; gap: var(--space-1); }
+.pw-plan__t { display: flex; align-items: center; gap: 6px; }
+.pw-plan__risk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.pw-plan__t > .pw-icon { color: var(--ink-muted); }
+.pw-plan__steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.pw-plan__step { display: grid; grid-template-columns: 20px 18px minmax(0, 1fr); gap: var(--space-2); align-items: start; padding: var(--space-2) 0; border-top: 1px solid var(--border); }
+.pw-plan__step > .pw-astate { margin-top: 3px; }
+.pw-plan__n { color: var(--ink-muted); font-size: 12px; line-height: 20px; text-align: right; }
+.pw-plan__step[aria-current="step"] .pw-plan__n { color: var(--ink); font-weight: 600; }
+.pw-plan__step.is-skipped .pw-plan__title, .pw-plan__step.is-cancelled .pw-plan__title { color: var(--ink-muted); }
+.pw-plan__main { display: grid; gap: 2px; min-width: 0; }
+.pw-plan__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-2); min-width: 0; }
+.pw-plan__title { min-width: 0; overflow-wrap: anywhere; }
+.pw-plan__meta { display: inline-flex; align-items: center; gap: var(--space-2); margin-left: auto; flex: none; }
+.pw-plan__more { margin-top: 2px; }
+.pw-plan__more > .pw-disc__s { font-weight: 500; font-size: 13px; color: var(--ink-muted); }
+.pw-plan__f { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--border); }
+.pw-plan__f > .pw-caption { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; }
+.pw-plan__fail { color: var(--status-critical); font-weight: 600; }
+.pw-plan__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ToolCall: a folded row; its body holds the arguments and the output. */
+.pw-tool > .pw-disc__s { display: flex; width: 100%; font-weight: 500; }
+.pw-tool__s { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; flex: 1; }
+.pw-tool__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pw-tool__n { flex: none; }
+.pw-tool__meta { display: inline-flex; align-items: center; gap: var(--space-2); }
+.pw-tool__b { display: grid; gap: var(--space-2); min-width: 0; }
+.pw-tool__err { display: flex; align-items: flex-start; gap: var(--space-1); margin: 0; color: var(--status-critical); }
+.pw-tool__err > .pw-icon { flex: none; margin-top: 3px; }
+.pw-tools__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+@container (max-width: 400px) { .pw-tool__n { display: none; } }
+/* ApprovalCard: the pending card has a strong border; the decision replaces the buttons. */
+.pw-approval { display: grid; gap: var(--space-2); min-width: 0; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-raised); }
+.pw-approval.is-pending { border-color: var(--border-strong); }
+.pw-approval__h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.pw-approval__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: 15px; line-height: 22px; }
+.pw-approval__title > .pw-body-strong { margin-right: auto; }
+.pw-approval__why > p { margin: 0; }
+.pw-approval__undo, .pw-approval__why-not { display: flex; align-items: center; gap: 4px; margin: 0; }
+.pw-approval__undo > .pw-icon, .pw-approval__why-not > .pw-icon { color: var(--ink-muted); }
+.pw-approval__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-top: var(--space-1); }
+.pw-approval__exp { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+.pw-approval__out { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-top: var(--space-1); border-radius: var(--radius-sm); }
+.pw-approval__out:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pw-approval__confirm { margin: 0; }
+@container (max-width: 360px) {
+  .pw-approval__acts > .pw-btn { flex: 1; }
+  .pw-approval__exp { margin-left: 0; flex-basis: 100%; }
+}

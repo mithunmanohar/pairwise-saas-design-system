@@ -322,3 +322,94 @@ test.describe("assistant accessibility", () => {
     expect(describeViolations(await axe(page))).toBe("");
   });
 });
+
+test.describe("agents that act (2.4)", () => {
+  test("a plan reads its steps in order with state words; the waiting step is current; progress says 2 of 4", async ({ page }) => {
+    await open(page, "assistant-agent");
+    const plan = page.getByTestId("wide").getByRole("region", { name: "Plan by Deploy agent" });
+    const steps = plan.locator(".pw-plan__steps > li");
+    await expect(steps).toHaveCount(4);
+    await expect(steps.nth(0)).toContainText("Done");
+    await expect(steps.nth(2)).toHaveAttribute("aria-current", "step");
+    await expect(steps.nth(2)).toContainText("Needs approval");
+    await expect(steps.nth(2)).toContainText("Changes resources");
+    await expect(steps.nth(3)).toContainText("Queued");
+    await expect(plan.getByRole("progressbar")).toHaveAttribute("aria-valuetext", /2 of 4/);
+    await expect(plan).toContainText("1 of 4 steps changes resources");
+    // a step's details fold under it and open by keyboard
+    const details = steps.nth(1).locator("summary");
+    await details.focus();
+    await page.keyboard.press("Enter");
+    await expect(steps.nth(1).getByText("run_8f3k2 deployed v2.15.0 at 13:38.")).toBeVisible();
+  });
+
+  test("tool calls are folded: the block, then each call opens by keyboard to its arguments, output or error", async ({ page }) => {
+    await open(page, "assistant-agent");
+    const wide = page.getByTestId("wide");
+    const group = wide.locator(".pw-tools > summary");
+    await expect(group).toContainText("Tool calls");
+    await expect(group).toContainText("3 calls");
+    await expect(wide.getByText("Delete the v2.15.0 image").first()).toBeHidden();
+    await group.focus();
+    await page.keyboard.press("Enter");
+    const calls = wide.locator(".pw-tool");
+    await expect(calls).toHaveCount(3);
+    await calls.nth(0).locator("summary").focus();
+    await page.keyboard.press("Space");
+    await expect(wide.locator('dl[aria-label="Arguments of metrics.query"]')).toBeVisible();
+    await expect(calls.nth(0).getByText('{ "p95_ms": 840 }')).toBeVisible();
+    await calls.nth(2).locator("summary").click();
+    await expect(calls.nth(2).locator("summary")).toContainText("Failed");
+    await expect(calls.nth(2).getByText("Permission denied.")).toBeVisible();
+  });
+
+  test("approving a change: Enter on Approve, the outcome replaces the buttons and takes focus", async ({ page }) => {
+    await open(page, "assistant-agent");
+    const card = page.getByRole("region", { name: "Roll back checkout-api to v2.14.0" });
+    await expect(card).toContainText("Can be undone: redeploy v2.15.0");
+    await expect(card).toContainText("Expires in 15 min");
+    await card.getByRole("button", { name: "Approve: Roll back checkout-api to v2.14.0" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("log")).toHaveText("rollback:approved");
+    await expect(card.getByRole("button", { name: /Approve/ })).toHaveCount(0);
+    const out = card.locator(".pw-approval__out");
+    await expect(out).toBeFocused();
+    await expect(out).toContainText("Approved");
+    await expect(out).toContainText("by Dev A at 14:05");
+  });
+
+  test("approving a destructive action asks again in an alert dialog; Escape cancels and returns focus", async ({ page }) => {
+    await open(page, "assistant-agent");
+    const card = page.getByRole("region", { name: "Delete the v2.15.0 image" });
+    await expect(card).toContainText("Can't be undone.");
+    const approve = card.getByRole("button", { name: "Approve: Delete the v2.15.0 image" });
+    await approve.focus();
+    await page.keyboard.press("Enter");
+    const dlg = page.getByRole("alertdialog", { name: "Approve: Delete the v2.15.0 image?" });
+    await expect(dlg).toBeVisible();
+    await expect(dlg).toContainText("can't be undone");
+    await page.keyboard.press("Escape");
+    await expect(dlg).toBeHidden();
+    await expect(approve).toBeFocused();
+    await expect(page.getByTestId("log")).toHaveText("none");
+    await page.keyboard.press("Enter");
+    await dlg.getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByTestId("log")).toHaveText("delete:approved");
+    await expect(card.locator(".pw-approval__out")).toBeFocused();
+  });
+
+  test("Reject records the decision and reads as rejected", async ({ page }) => {
+    await open(page, "assistant-agent");
+    const card = page.getByRole("region", { name: "Roll back checkout-api to v2.14.0" });
+    await card.getByRole("button", { name: "Reject: Roll back checkout-api to v2.14.0" }).click();
+    await expect(page.getByTestId("log")).toHaveText("rollback:rejected");
+    await expect(card.locator(".pw-approval__out")).toContainText("Rejected");
+  });
+
+  test("answers lay out by their own width (container queries), not the window's", async ({ page }) => {
+    await open(page, "assistant-agent");
+    const cols = (id: string) => page.getByTestId(id).locator(".pw-mstrip").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").filter((w) => w !== "0px").length);
+    expect(await cols("narrow")).toBe(2);
+    expect(await cols("wide")).toBe(4);
+  });
+});

@@ -342,7 +342,11 @@ export type AnswerBlock =
   | { type: 'next'; text: string; title?: string; actions?: { label: string; onSelect: () => void }[]; proposal?: boolean }
   | { type: 'code'; code: string; title?: string; diff?: boolean }
   | { type: 'steps'; steps: string[]; title?: string }
-  | { type: 'custom'; content: React.ReactNode };
+  | { type: 'custom'; content: React.ReactNode }
+  /* agents that act (2.4) */
+  | ({ type: 'plan' } & AgentPlanProps)
+  | { type: 'tools'; calls: ToolCallProps[]; /** default "Tool calls" */ title?: string }
+  | ({ type: 'approval' } & ApprovalCardProps);
 export interface AssistantAnswerProps {
   /** in reading order; put a summary first */ blocks: AnswerBlock[];
   /** more blocks are coming: the last text block holds back unfinished syntax, and a placeholder shows where the next block goes */ streaming?: boolean;
@@ -350,3 +354,51 @@ export interface AssistantAnswerProps {
   /** identifiers that become EntityRef chips wherever they appear in text blocks */ entities?: EntityRefProps[];
 }
 
+
+/* ---------- Agents that act (2.4) ---------- */
+/** What a step or tool call may do. Drawn with the status grammar: read = quiet words, change = warning, destructive = critical. */
+export type AgentRisk = 'read' | 'change' | 'destructive';
+/** Where a step is. Each state has its own icon and word; only failed asks for action. */
+export type AgentStepState = 'pending' | 'running' | 'awaiting' | 'done' | 'failed' | 'skipped' | 'cancelled';
+/** Where a whole run is. 'proposed' means nothing has run yet, and the plan says so. */
+export type AgentRunStatus = 'proposed' | 'running' | 'awaiting' | 'paused' | 'completed' | 'failed' | 'cancelled';
+export interface AgentStep {
+  id: string; /** verb + object: "Roll back checkout-api to v2.14.0" */ title: string;
+  /** a muted line: what it touches, e.g. "checkout-api · prod / region-a" */ detail?: React.ReactNode;
+  /** default 'read' */ risk?: AgentRisk; /** default 'pending' */ state?: AgentStepState;
+  /** e.g. "12 s" */ duration?: string;
+  /** tool calls, output or a diff, folded under the step */ content?: React.ReactNode;
+}
+export interface AgentPlanProps {
+  /** in order */ steps: AgentStep[];
+  /** default "Plan" */ title?: string;
+  /** default 'proposed': says "Proposed. Nothing has run yet." */ status?: AgentRunStatus;
+  /** who runs it, e.g. "Deploy agent" */ agent?: string;
+  /** buttons for the run: Run, Pause, Resume, Cancel, Retry. Approvals use ApprovalCard. */ actions?: React.ReactNode;
+}
+export interface ToolCallProps {
+  /** the tool, in mono: "deploys.list" */ name: string;
+  /** what it was for, in words: "List deploys of checkout-api in the last hour" */ title?: string;
+  /** default 'done' */ state?: Exclude<AgentStepState, 'skipped'>;
+  /** default 'read' */ risk?: AgentRisk; /** e.g. "1.2 s" */ duration?: string;
+  /** the arguments it was called with */ input?: KeyValueItem[];
+  /** what it returned (shown as code) */ output?: string; /** default "Output" */ outputTitle?: string;
+  /** a failed call: what went wrong, in words */ error?: string;
+  defaultOpen?: boolean;
+}
+export type ApprovalDecision = 'approved' | 'rejected';
+export type ApprovalState = 'pending' | ApprovalDecision | 'expired';
+export interface ApprovalCardProps {
+  /** what the agent wants to do, verb + object: "Roll back checkout-api to v2.14.0" */ title: string;
+  /** default 'change'; 'destructive' asks again in a critical Modal before approving */ risk?: AgentRisk;
+  /** why, in one or two sentences */ children?: React.ReactNode;
+  /** who asks, e.g. "Deploy agent" */ requestedBy?: string;
+  /** what it touches: target, environment, how many */ facts?: KeyValueItem[];
+  /** the change as a unified diff */ diff?: string; /** default "Change" */ diffTitle?: string;
+  /** can it be undone? The card says so in words */ reversible?: boolean; /** how, e.g. "Redeploy v2.15.0" */ undo?: string;
+  /** when the request lapses, e.g. "in 15 min" */ expires?: string;
+  /** default 'pending' */ state?: ApprovalState; /** who decided and when, e.g. "Dev A at 14:05" */ decidedBy?: string;
+  /** Approve and Reject; the app runs or drops the action */ onDecision?: (d: ApprovalDecision) => void;
+  /** the decision is being sent: the buttons wait */ busy?: boolean;
+  /** the person can't approve: say why instead of the buttons, e.g. "Only owners of checkout-api can approve" */ disabledReason?: string;
+}

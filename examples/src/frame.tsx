@@ -246,7 +246,7 @@ function pageContext(section: string, id: string | undefined, sel: ReturnType<ty
     { id: "own", kind: "ownership", label: unit?.label ?? "Whole organisation", entity: unit?.kind ?? "company", path: above, detail: sel.mode === "direct" ? "Direct only" : "Including everything below" },
     { id: "rt", kind: "runtime", label: `${sel.env} / ${sel.cloud} / ${sel.cluster}` },
     { id: "time", kind: "time", label: time },
-    { id: "perm", kind: "permission", label: "Read only", detail: "It reads what you can see. It can't change anything.", removable: false },
+    { id: "perm", kind: "permission", label: "Read only", detail: "It reads what you can see. Agents change nothing unless you approve it.", removable: false },
   ];
 }
 
