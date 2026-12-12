@@ -3,7 +3,7 @@ Labelled facts about one object, such as a run's details in a drawer, a settings
 **Consumer provides:** `items` `[{label, value, mono?, copy?}]`. Optional `layout`, `columns` (grid only, default 2) and `loading` (skeleton values). `label` names the list.
 
 **Layouts:**
-- `rows` (default): label left, value right, with a hairline between rows. For details.
+- `rows` (default): label left, value right, one row per pair with no line between rows (spacing separates them). For details.
 - `grid`: the label above the value, in columns. For summaries.
 - `inline`: a wrapping line. Used by `PageHeader`.
 

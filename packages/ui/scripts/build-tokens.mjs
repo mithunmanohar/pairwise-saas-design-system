@@ -37,6 +37,11 @@ export function buildCss(t) {
   const root = [];
   for (const fam of ["spacing", "radius", "size", "motion", "layer"]) root.push(...(t[fam]?.tokens ?? []).map((x) => `  --${x.name}: ${x.value};`));
   root.push(...Object.entries(t.type.families).map(([k, v]) => `  --font-${k}: ${v};`));
+  // Type: three weights, and each style as variables, so component CSS uses the scale instead of copying numbers.
+  for (const [k, v] of Object.entries(t.type.weights ?? {})) if (typeof v === "number") root.push(`  --weight-${k}: ${v};`);
+  for (const g of t.type.groups) for (const s of g.styles) {
+    root.push(`  --text-${s.name}-size: ${s.fontSize}; --text-${s.name}-line: ${s.lineHeight}; --text-${s.name}-weight: ${s.fontWeight}; --text-${s.name}-tracking: ${s.letterSpacing ?? "0em"};`);
+  }
   out.push(`:root {\n${root.join("\n")}\n}`);
   // Reduced motion: every duration becomes 0 ms, so transitions and enter/exit animations end immediately.
   const durations = (t.motion?.tokens ?? []).filter((x) => x.name.startsWith("duration-"));
@@ -62,7 +67,8 @@ export function buildCss(t) {
   out.push(`[data-density="comfortable"] { --pw-row: var(--row-comfortable); --pw-ctl: var(--control-comfortable); --pw-cell-x: var(--space-4); }`);
   for (const g of t.type.groups) for (const s of g.styles) {
     const fam = s.family ?? g.family;
-    out.push(`.pw-${s.name} { font-family: var(--font-${fam}); font-size: ${s.fontSize}; line-height: ${s.lineHeight}; font-weight: ${s.fontWeight}; }`);
+    const v = (k) => `var(--text-${s.name}-${k})`;
+    out.push(`.pw-${s.name} { font-family: var(--font-${fam}); font-size: ${v("size")}; line-height: ${v("line")}; font-weight: ${v("weight")}; letter-spacing: ${v("tracking")}; }`);
   }
   return out.join("\n") + "\n";
 }

@@ -64,7 +64,33 @@ Every colour token is checked in both themes on every surface it can sit on (`su
 - **Categorical chart colours:** each adjacent pair is simulated for protanopia, deuteranopia and tritanopia. The worst-case CIEDE2000 ΔE between adjacent series must be **≥ 11** in light and in dark. The current set (`chart-1`…`chart-5`, then `chart-other`) has a worst case of 14.9 (light) and 16.2 (dark). A new colour is accepted only if it keeps every adjacent pair ≥ 11 and stays clear of the status hues.
 - Status is never encoded by colour alone, so a missed hue still leaves the icon and label.
 
+- **Perceived contrast (APCA):** WCAG 2's ratio overrates dark-on-light and underrates light-on-dark, so a palette can pass 4.8:1 everywhere and still have a weaker hierarchy in dark. Each text tier is also checked with APCA Lc (SAPC 0.0.98G, the WCAG 3 candidate) on every surface of every accent preset: `ink` 84–90 in dark (a ceiling too, so text never glares) and ≥ 90 in light, `ink-muted` ≥ 70 light / ≥ 62 dark, warning, healthy and `accent-ink` ≥ 60, `status-critical` ≥ 48 and `status-unknown` ≥ 52 (saturated red and grey can't be lighter without losing their hue; both keep ≥ 4.8:1), `ink-disabled` ≥ 28 and at least 20 below muted; the `ink` to `ink-muted` gap stays ≤ 35. Status text and ink on a status tint reach 4.8:1 (DECISIONS #33).
+
 These checks are unit tests on `tokens.json`; a token change that fails them fails CI.
+
+## Typography and text colour
+
+Text should read as calm: one clear thing to read first on every block, nothing shouting, and the same order in light and dark.
+
+| Role | Size / line | Weight | Use for |
+|---|---|---|---|
+| `title` | 24 / 32 | 600, −0.012em | Page title, once per page |
+| `heading` | 20 / 28 | 600, −0.008em | Section heading; figures inside answers |
+| `subheading` | 16 / 24 | 600 | Panel and dialog titles, an answer's lead |
+| `body` | 14 / 20 | 400 | Running text, cells, values |
+| `label` | 14 / 20 | 500 | Buttons, field labels, metric labels, selected tab and nav |
+| `small` | 13 / 18 | 400 | Secondary lines in dense lists, badges |
+| `label-small` | 13 / 18 | 500 | Eyebrows, kind labels, compact controls |
+| `caption` | 12 / 16 | 400 | Meta lines, axis labels, timestamps |
+| `micro` | 11 / 16 | 600, +0.01em | Counts in pills only; never sentences |
+| `figure` | 28 / 36 | 600, −0.02em, tabular | Metric figures |
+| `data` | 13 / 20 | 400 mono | Identifiers and code; inline mono is 0.92em |
+
+- **Weights:** 400 reads, 500 acts or labels, 600 structures. If a screen looks bold everywhere, a label is using 600. Selection is shown by colour and an indicator; weight steps at most from 400 to 500 (a jump to 600 reads as shouting in dark), and the width is reserved so nothing moves.
+- **Colour tiers:** `ink` for what to read, `ink-muted` for context and labels of values, `ink-disabled` only for unavailable things and placeholders. Status colours are for status words, never for whole sentences. No other text colours.
+- **Size in CSS:** only `var(--text-<role>-size)`, `em`/`%` relative to a role, or `inherit`; weights only `var(--weight-…)`. The tokens lint enforces both.
+- **Case and wrapping:** sentence case everywhere, no uppercase labels. Headings use `text-wrap: balance`, lead sentences `pretty`. Keep running text under about 75 characters.
+- **Dark mode:** the same weights as light (per-theme weights were rejected, #33); the dark ink is an off-white (Lc ≤ 90), never pure white, and the tiers below it keep light's steps. Status colours stay saturated: attention must be obvious in an operations tool. Glare is fixed in the text, not by dulling colour.
 
 ## Forms
 
@@ -278,7 +304,7 @@ lays out by the width it is given (CSS container queries):
 ## Visual philosophy
 
 - **Density:** compact by default on working surfaces (32 px rows), comfortable on overview and reporting pages (40 px rows). Users can toggle it. Both use the same tokens; only the spacing set changes.
-- **Tone:** calm, precise, engineering-grade. No decorative illustration, gradients or glass. Hairline borders separate surfaces; shadow is only for things that float (menus, drawers, toasts).
+- **Tone:** calm, precise, engineering-grade. No decorative illustration, gradients or glass. Hairline borders separate surfaces, and dividers are felt, not seen: data tables keep row lines, other lists (key-value rows, attention lists, plan steps, panel footers) are separated by space alone. The side nav sits on the page colour, below the panels, so the content leads; shadow is only for things that float (menus, drawers, toasts).
 - **Theme parity.** Light and dark are both designed and contrast-tested; the default follows the OS.
 - **Colour budget:** neutrals, tinted with a trace of the accent, carry about 90 % of the pixels. The accent marks what
   you can act on and where you are (the primary button, links, checked controls, the selected tab and nav item, focus).

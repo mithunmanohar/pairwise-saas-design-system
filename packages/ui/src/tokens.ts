@@ -30,7 +30,7 @@ export const color = {
   },
   "border": {
     "light": "#dae3e8",
-    "dark": "#243036"
+    "dark": "#1e282e"
   },
   "border-strong": {
     "light": "#828a94",
@@ -38,15 +38,15 @@ export const color = {
   },
   "ink": {
     "light": "#15171a",
-    "dark": "#eceef0"
+    "dark": "#dbe1e4"
   },
   "ink-muted": {
     "light": "#5a616b",
-    "dark": "#a0a7b1"
+    "dark": "#b4bcc6"
   },
   "ink-disabled": {
     "light": "#9aa1aa",
-    "dark": "#5b626b"
+    "dark": "#737a84"
   },
   "ink-inverse": {
     "light": "#ffffff",

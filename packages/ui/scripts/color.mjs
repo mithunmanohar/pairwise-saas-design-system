@@ -87,3 +87,33 @@ export function oklch(L, C, h) {
   const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
   return "#" + rgb.map((x) => toSrgb(x).toString(16).padStart(2, "0")).join("");
 }
+
+/** sRGB hex → OKLCH [L, C, h°]. The inverse of oklch(), for reading a token's lightness, chroma and hue. */
+export function toOklch(hex) {
+  const [r, g, b] = hexToRgb(hex).map(toLin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const h = (Math.atan2(B, A) * 180) / Math.PI;
+  return [L, Math.hypot(A, B), h < 0 ? h + 360 : h];
+}
+
+// APCA (Accessible Perceptual Contrast Algorithm, SAPC-APCA 0.0.98G-4g, the WCAG 3 candidate). Unlike the WCAG 2 ratio,
+// it accounts for polarity and spatial perception: light text on a dark page reads weaker than the WCAG 2 ratio says.
+// Returns Lc as an absolute value (0–~106). Reference thresholds (APCA "Bronze simple mode"): body text Lc 75 minimum,
+// 90 preferred; other content text Lc 60; disabled and placeholder text Lc 30; non-text Lc 15.
+const apcaY = (hex) => {
+  const [r, g, b] = hexToRgb(hex).map((c) => (c / 255) ** 2.4);
+  const y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+  return y < 0.022 ? y + (0.022 - y) ** 1.414 : y;
+};
+export function apca(text, background) {
+  const yt = apcaY(text), yb = apcaY(background);
+  if (Math.abs(yb - yt) < 0.0005) return 0;
+  if (yb > yt) { const s = (yb ** 0.56 - yt ** 0.57) * 1.14; return s < 0.1 ? 0 : (s - 0.027) * 100; }
+  const s = (yb ** 0.65 - yt ** 0.62) * 1.14;
+  return s > -0.1 ? 0 : -(s + 0.027) * 100;
+}

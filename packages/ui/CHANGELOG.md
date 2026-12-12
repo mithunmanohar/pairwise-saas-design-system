@@ -3,6 +3,28 @@
 All notable changes to `@pairwise/ui`. Versions follow semver:
 **patch** (1.0.x) = fixes, **minor** (1.x.0) = new components or props, **major** (x.0.0) = changes that may need edits in your project.
 
+## 2.5.0 (2026-12-10)
+
+Text that reads calmly, especially in dark mode (DECISIONS #33, GUIDELINES "Typography and text colour"). A visible
+change on every screen, with no prop renamed or removed: 2.4 code builds unchanged.
+
+- **Dark text re-tuned with APCA:** `ink` is an off-white (Lc 87, was 95) so text no longer glares on the dark page;
+  `ink-muted` and `ink-disabled` keep light's steps below it. Light values are unchanged.
+- Status colours and pills are unchanged from 2.4.
+- **Calmer chrome, after Linear's refresh:** the side nav sits on the page colour (`surface`), one step below the
+  panels, so content leads. Key-value rows, attention lists, plan steps, panel footers and the nav footer drop their
+  divider lines; data tables keep theirs. The dark `border` is a notch softer in every accent preset.
+- **Weights by role:** 400 read, 500 act or label, 600 structure. Buttons, field labels, table headers, badges, metric
+  labels and selected tabs, nav items, rows and options move from 600 to 500; selection steps only to 500, not 600.
+- **Medium now ships:** every font preset loads 400, 500 and 600 (500 previously fell back to 400).
+- **New type roles and variables:** `label`, `small`, `label-small`, `micro` (classes `.pw-label` etc.), per-role
+  `--text-<role>-size/-line/-weight/-tracking`, and `--weight-regular/-medium/-semibold`. `figure` is 28 px (was 29).
+  Display styles are tracked in slightly.
+- Eyebrows and kind labels are sentence case. Headings balance their lines. Metric tiles line up across a strip.
+  Mono page titles are lighter.
+- Tests: APCA levels per text tier on every surface of every accent preset; every font preset ships every weight. The
+  tokens lint now fails on literal font sizes and weights.
+
 ## 2.4.0 (2026-12-10)
 
 Agents that act: a plan, its tool calls and an approval before anything changes, drawn in Pairwise's own status

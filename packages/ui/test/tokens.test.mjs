@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadTokens, buildCss, buildTs, presetValue } from "../scripts/build-tokens.mjs";
 import { PRESET_TOKENS, PRESET_CHECKS, presetValues } from "../scripts/accent-presets.mjs";
-import { contrast, deltaE2000, simulate, worstAdjacentDeltaE } from "../scripts/color.mjs";
+import { apca, contrast, deltaE2000, simulate, toOklch, worstAdjacentDeltaE } from "../scripts/color.mjs";
 
 const t = loadTokens();
 const themes = t.color.themes.map((x) => x.id);
@@ -32,6 +32,8 @@ test("font presets: the first is the default, each emits a data-font rule and sh
     assert.match(css, new RegExp(`\\[data-font="${f.id}"\\] \\{ --font-sans: .+; --font-mono: .+; \\}`), f.id);
     assert.ok(ts.includes(`"id": "${f.id}"`), f.id);
     for (const file of f.files) assert.match(file, /^@fontsource\/[a-z-]+\/\d00\.css$/, file);
+    // Every weight the type scale uses ships for the sans, so medium never silently falls back to regular.
+    if (f.files.length) for (const w of Object.values(t.type.weights).filter((x) => typeof x === "number")) assert.ok(f.files.some((x) => x.endsWith(`/${w}.css`) && !/mono/.test(x)), `${f.id} ships sans ${w}`);
   }
   assert.match(ts, /export type FontPreset = /);
 });
@@ -77,6 +79,29 @@ test("contrast helper matches the WCAG reference values", () => {
   assert.equal(contrast("#777777", "#ffffff").toFixed(2), "4.48");
 });
 
+test("APCA helper matches the SAPC reference values", () => {
+  assert.equal(Math.round(apca("#000000", "#ffffff") * 10) / 10, 106.0);
+  assert.equal(Math.round(apca("#ffffff", "#000000") * 10) / 10, 107.9);
+  assert.equal(Math.round(apca("#888888", "#ffffff") * 10) / 10, 63.1);
+  assert.equal(apca("#777777", "#777777"), 0);
+});
+
+test("OKLCH conversion: white is L 1, C 0", () => {
+  const [l, c] = toOklch("#ffffff");
+  assert.ok(Math.abs(l - 1) < 1e-3 && c < 1e-3);
+});
+
+test("type scale: every style uses a scale weight, and tracking is set on each", () => {
+  const weights = Object.values(t.type.weights).filter((x) => typeof x === "number");
+  for (const g of t.type.groups) for (const st of g.styles) {
+    assert.ok(weights.includes(st.fontWeight), `${st.name} weight ${st.fontWeight}`);
+    assert.ok(typeof st.letterSpacing === "string", `${st.name} letterSpacing`);
+  }
+  const css = buildCss(t);
+  for (const w of ["regular", "medium", "semibold"]) assert.match(css, new RegExp(`--weight-${w}: \\d00;`));
+  assert.match(css, /--text-body-size: 14px;/);
+});
+
 test("CIEDE2000 is zero for identical colours and symmetric", () => {
     assert.equal(deltaE2000("#336699", "#336699"), 0);
   assert.equal(deltaE2000("#336699", "#993366").toFixed(6), deltaE2000("#993366", "#336699").toFixed(6));
@@ -92,6 +117,31 @@ for (const th of themes) {
     for (const s of SURFACES) for (const ink of ["ink", "ink-muted", "status-critical", "status-warning"]) {
       const r = contrast(val(ink, th), val(s, th));
       assert.ok(r >= 4.8, `${ink} on ${s} (${th}) = ${r.toFixed(2)}`);
+    }
+  });
+
+  // APCA (DECISIONS #33): the WCAG ratio above is the floor; these keep the hierarchy even in both themes and across presets.
+  test(`text tiers keep their APCA levels on every surface and preset (${th})`, () => {
+    // Dark ink has a ceiling as well as a floor: pure white on a near-black page glares (APCA's dark-mode guidance).
+    const [inkMin, inkMax] = th === "dark" ? [84, 90] : [90, 110];
+    // Status hues stay saturated so attention is obvious; saturated red and grey can't be as light as amber, so their floors are lower.
+    const floor = { "ink-muted": th === "dark" ? 62 : 70, "ink-disabled": 28, "accent-ink": 60,
+      "status-critical": 48, "status-warning": 60, "status-healthy": 60, "status-unknown": 52 };
+    for (const p of presets) for (const s of SURFACES) {
+      const lc = (n) => apca(presetValue(t, p, n, th), presetValue(t, p, s, th));
+      assert.ok(lc("ink") >= inkMin && lc("ink") <= inkMax, `${p.id}: ink on ${s} (${th}) = Lc ${lc("ink").toFixed(1)}, want ${inkMin}–${inkMax}`);
+      for (const [n, min] of Object.entries(floor)) assert.ok(lc(n) >= min, `${p.id}: ${n} on ${s} (${th}) = Lc ${lc(n).toFixed(1)}`);
+      assert.ok(lc("ink-disabled") < lc("ink-muted") - 20, `${p.id}: disabled reads as disabled on ${s} (${th})`);
+      assert.ok(lc("ink") - lc("ink-muted") <= 35, `${p.id}: ink to ink-muted gap on ${s} (${th}) = ${(lc("ink") - lc("ink-muted")).toFixed(1)}`);
+    }
+  });
+
+  test(`status pills: text and ink on a status tint reach 4.8:1 (${th})`, () => {
+    for (const n of ["critical", "warning"]) {
+      const r = contrast(val(`status-${n}`, th), val(`status-${n}-surface`, th));
+      assert.ok(r >= 4.8, `status-${n} on its surface (${th}) = ${r.toFixed(2)}`);
+      const ink = contrast(val("ink", th), val(`status-${n}-surface`, th));
+      assert.ok(ink >= 4.8, `ink on status-${n}-surface (${th}) = ${ink.toFixed(2)}`);
     }
   });
 

@@ -30,7 +30,8 @@ export function presetValues(h, C) {
   };
   const dark = {
     surface: o(0.175, 0.014), "surface-raised": o(0.205, 0.016), "surface-sunken": o(0.19, 0.014), "surface-hover": o(0.25, 0.018),
-    "surface-selected": o(0.29, 0.02), "surface-overlay": o(0.235, 0.018), border: o(0.3, 0.02),
+    "surface-selected": o(0.29, 0.02), "surface-overlay": o(0.235, 0.018), border: o(0.27, 0.018),
+    // Dividers are felt, not seen: one notch above the overlay surface. Control edges use border-strong.
     // Dark mode uses a light accent fill with dark text: a saturated mid-tone fill vibrates on a dark page.
     accent: o(0.76, C * 0.8), "accent-hover": o(0.82, C * 0.7), "on-accent": o(0.2, 0.02), "accent-ink": o(0.8, C * 0.75),
     "accent-surface": o(0.32, C * 0.38), "accent-surface-hover": o(0.36, C * 0.42), "focus-ring": o(0.8, C * 0.75),
